@@ -33,7 +33,7 @@ palette, the Jest Reanimated stand-in, the lint scope).
 6. TalkBack/VoiceOver: labels, busy/disabled states, progress 60 %, × reads "Close".
 7. Optional dev-build checks: plural polyfill flag, Hermes time-zone rows (see Questions).
 
-**Push** (6 commits ahead of origin/main): `git push origin main`
+**Push** (8 commits ahead of origin/main, including this fix): `git push origin main`
 **Roll back everything from this run:** `git reset --hard before-auto-run` (this also removes this
 log and every merged step; `git tag -d before-auto-run` afterwards if you like). To undo only the last
 step: `git reset --hard 60c7142` (drops P3.2), `9636831` (drops P1.5 and later), `57cd70d` (drops
