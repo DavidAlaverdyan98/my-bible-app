@@ -1,10 +1,43 @@
 # Auto run log
 
-NEXT ACTION: P3.2 merge: squash-merge feat/domain-time into main (verify green: 232 tests)
+NEXT ACTION: done
 
 ## Summary
 
-_(written at the end)_
+**Result: everything in the ORDER is done and merged on local `main`; nothing was pushed.**
+`npm run verify` on main is green: 14 suites, 232 tests, domain coverage 100 %, check:domain OK.
+
+| Step | Status | Commit on main |
+|---|---|---|
+| 1. P1.3 skeleton | skipped: already done before this run | 8d5b3db |
+| 2. P1.4 design system | done | 4ca98de |
+| 3. P1.5 translations | done | 219e7e4 |
+| 4. P3.2 time foundation (stretch) | done | 963e5d1 |
+
+Nothing partial, nothing stuck. Each step had one spec-reviewer review. No blockers were found;
+the should-fix items were fixed before merging (see "Plans and reports").
+
+**For you to answer:** see "Questions for David" (7 items: the one-font doc update + a D entry,
+the Armenian sample terms, the splash colour, the device-language D entry, canonical time zones in
+D3, the D27/EAS Update note, and two on-device checks) and "Choices for David to confirm" (font,
+palette, the Jest Reanimated stand-in, the lint scope).
+
+**Phone checks (Expo Go: `npx expo start`, cheap Android phone + iPhone).** Steps 1–7 are under
+"P1.4 report" and 1–5 under "P1.5 report". In short:
+1. Home › "Kitchen sink": light and dark panels look calm and readable; no flash in dark mode.
+2. Largest system font: nothing cut off, the page scrolls.
+3. "Switch language": every string changes to "TODO-HY …" and back; the mixed Armenian/Latin lines
+   render in one font, with no clipped letters.
+4. Buttons: gentle press + haptic; no shrink with Reduce Motion on.
+5. The input at the bottom stays above the keyboard (Android especially).
+6. TalkBack/VoiceOver: labels, busy/disabled states, progress 60 %, × reads "Close".
+7. Optional dev-build checks: plural polyfill flag, Hermes time-zone rows (see Questions).
+
+**Push** (6 commits ahead of origin/main): `git push origin main`
+**Roll back everything from this run:** `git reset --hard before-auto-run` (this also removes this
+log and every merged step; `git tag -d before-auto-run` afterwards if you like). To undo only the last
+step: `git reset --hard 60c7142` (drops P3.2), `9636831` (drops P1.5 and later), `57cd70d` (drops
+P1.4 and later).
 
 ## Checklist
 
@@ -33,16 +66,16 @@ _(written at the end)_
   - [x] P1.5 fix
   - [x] P1.5 merge (squash)
   - [x] P1.5 report
-- [ ] 4. Stretch: P3.2 time foundation (`feat/domain-time`), only if 1–3 merged
+- [x] 4. Stretch: P3.2 time foundation (`feat/domain-time`), only if 1–3 merged
   - [x] P3.2 plan
   - [x] P3.2 implement: tests first
   - [x] P3.2 implement: time.ts + sync:domain
   - [x] P3.2 verify
   - [x] P3.2 review (spec-reviewer)
   - [x] P3.2 fix
-  - [ ] P3.2 merge (squash)
-  - [ ] P3.2 report
-- [ ] END: summary at top, NEXT ACTION: done
+  - [x] P3.2 merge (squash)
+  - [x] P3.2 report
+- [x] END: summary at top, NEXT ACTION: done
 
 ## Choices for David to confirm
 
@@ -318,6 +351,18 @@ Spec-reviewer: no blockers. Fixed:
 - architecture.md's time.ts line updated
 
 Not done: Deno parity tests (Phase 5, `test:functions`); a CI job with a non-UTC `TZ` (cheap later).
+
+### P3.2 report (merged to main as 963e5d1)
+
+Files: `src/domain/time.ts` (+ generated `supabase/functions/_shared/domain/time.ts`),
+`src/domain/time.test.ts`, `src/domain/test-utils/arbitraries.ts`, eslint.config.js (test-utils
+rules), docs/architecture.md (time.ts line).
+
+Tests added: 116 domain tests in total (time + config + result), domain coverage 100% branches/lines.
+They include fast-check properties for addDays/diffDays inverses, daysBetween, compare/diff
+agreement, and localDateFor being monotonic and stable within a local day.
+
+Phone check: the Hermes check under "Questions for David". Nothing on screen uses time.ts yet.
 
 ## RULES
 
