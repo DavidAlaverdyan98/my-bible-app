@@ -59,7 +59,7 @@ block(user_id), unblock(user_id), report(user_id, reason). Plan first.
 - Rate limits: e.g. max 20 requests and 10 invites per day per user (in config, flagged when hit).
 - Deno tests for every action, including abuse paths.
 
-Deep links (D20): route app/invite/[code].tsx; configure the <scheme> fallback now, and universal
+Deep links (D20): route src/app/invite/[code].tsx; configure the <scheme> fallback now, and universal
 links (iOS associated domains) + Android app links for https://<domain>/i/<code>. Generate the
 apple-app-site-association and assetlinks.json files into website/.well-known/ and explain the
 hosting requirements (content type, no redirect) and how to test on a device.

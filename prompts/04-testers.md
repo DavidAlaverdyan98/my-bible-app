@@ -30,7 +30,7 @@ Set up EAS so I can share the prototype. Plan first and tell me what costs money
 **Branch:** `feat/dev-tools`
 
 ```text
-Add app/dev/tools.tsx, reachable only in development and preview channels (long-press the version
+Add src/app/dev/tools.tsx, reachable only in development and preview channels (long-press the version
 number in About). It must be impossible to reach in production builds; add a test for that guard.
 
 Tools:

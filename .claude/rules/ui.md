@@ -1,13 +1,13 @@
 ---
 paths:
-  - "app/**"
+  - "src/app/**"
   - "src/features/**"
   - "src/ui/**"
 ---
 
-# UI rules (app/, src/features/, src/ui/)
+# UI rules (src/app/, src/features/, src/ui/)
 
-- Screens in `app/` are thin: read params, compose feature components, nothing else.
+- Screens in `src/app/` are thin: read params, compose feature components, nothing else.
 - No business logic in components: call `src/domain` functions or store selectors.
 - Every string through `t('…')`; add keys to BOTH `src/i18n/locales/hy.json` and `en.json`.
   Armenian strings run 30–50% longer: no fixed widths on text, allow wrapping, test with `hy`.

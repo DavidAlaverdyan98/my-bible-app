@@ -175,7 +175,7 @@ Implement the phone data layer in src/data per @docs/architecture.md. Plan first
 **Branch:** `feat/lesson-player` · **Spec:** R8, R14, R16 · **Decisions:** D25, D26
 
 ```text
-Build app/lesson/[lessonId].tsx and src/features/lesson-player/ using lessonSession (domain),
+Build src/app/lesson/[lessonId].tsx and src/features/lesson-player/ using lessonSession (domain),
 the exercise components and finishLesson (data).
 
 Flow: intro card (title, passageLabel, "Read the passage" button, summary) → exercises with a
@@ -201,12 +201,12 @@ writes exactly one outbox row.
 ```text
 Build the first-run flow and the home screen. Plan the screens first (one line each), then build.
 
-Onboarding (app/(onboarding)/): language (Armenian / English, each shown in its own language) →
+Onboarding (src/app/(onboarding)/): language (Armenian / English, each shown in its own language) →
 first course (only Simple Bible exists now; show the catalog layout anyway with one item) →
 daily goal (5/10/15/20, default 10, explained as "about N minutes a day") → first lesson.
 Save choices with settingsRepo. On next launches, skip onboarding. Changing language applies immediately.
 
-Home (app/(tabs)/index.tsx): greeting, today's progress ring toward the goal, streak preview with
+Home (src/app/(tabs)/index.tsx): greeting, today's progress ring toward the goal, streak preview with
 grace days shown as small calm icons, "Continue: <lesson title>" primary button (next unlocked
 lesson), the course's lesson list with locked/unlocked/done states (R4). Pull-to-refresh not needed yet.
 Tabs for now: Home and Settings (language, daily goal). Keep tabs minimal; Friends comes in Phase 7.

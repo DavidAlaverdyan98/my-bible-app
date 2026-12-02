@@ -61,7 +61,7 @@ Lint and format
 - react-hooks rules as errors.
 - no-restricted-imports for src/domain/**: forbid react, react-native, expo*, @supabase/*, zustand,
   and any path outside src/domain.
-- eslint-plugin-i18next `no-literal-string` (or equivalent) for app/**, src/features/**, src/ui/**,
+- eslint-plugin-i18next `no-literal-string` (or equivalent) for src/app/**, src/features/**, src/ui/**,
   so hard-coded UI text fails lint. Allow style values, testIDs and accessibility roles.
 - Prettier with a small config (printWidth 100, singleQuote).
 
@@ -88,7 +88,7 @@ CI
 Install Expo/RN packages with `npx expo install`, dev tools with `npm i -D`. Pin nothing by hand
 that Expo manages. Run `npm run verify` at the end and show the output summary.
 ```
-**Done when:** `npm run verify` is green locally and in GitHub Actions; a hard-coded `<Text>Hello</Text>` in `app/` fails lint.
+**Done when:** `npm run verify` is green locally and in GitHub Actions; a hard-coded `<Text>Hello</Text>` in `src/app/` fails lint.
 
 ---
 
@@ -143,7 +143,7 @@ style, no sacred imagery. Generous spacing. One accent colour, used sparingly.
    only where layout truly can't grow), Button (primary/secondary/ghost, loading, disabled,
    min 48 dp, haptic on press), IconButton (requires accessibilityLabel in its type), Card, Screen
    (safe area + scroll + keyboard handling), ProgressBar (accessible value), Badge, Divider, Spacer.
-5. A dev-only route app/dev/kitchen-sink.tsx that shows every component in both themes, with a
+5. A dev-only route src/app/dev/kitchen-sink.tsx that shows every component in both themes, with a
    toggle for hy/en sample strings and a note on how to test the largest system font. It must not
    be reachable in production builds.
 

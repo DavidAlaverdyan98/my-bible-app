@@ -9,7 +9,7 @@ and challenge points (R29). Changing the phone's clock or data can't fake progre
 | Part | Choice | Notes |
 |---|---|---|
 | App | React Native + Expo (latest stable SDK), TypeScript `strict` | New Architecture only. Use `npx expo install` for every Expo/RN package so versions match the SDK. |
-| Navigation | Expo Router | Screens are files in `app/`. Typed routes on. |
+| Navigation | Expo Router | Screens are files in `src/app/`. Typed routes on. |
 | Phone data | `expo-sqlite` + Zustand | SQLite = cache + outbox (source of truth on the phone). Zustand = UI state only. |
 | Validation | Zod | Lesson JSON, Edge Function inputs, sync responses. |
 | i18n | i18next + react-i18next + expo-localization | `hy` (Eastern Armenian) and `en` from day one; `ru` later. |
@@ -30,14 +30,14 @@ and challenge points (R29). Changing the phone's clock or data can't fake progre
 ## Folder layout
 
 ```
-app/                         Expo Router routes. Thin: compose features, no business logic.
-  _layout.tsx
-  (onboarding)/              language → course → goal → first lesson → sign-up
-  (tabs)/                    home, courses, friends, profile
-  lesson/[lessonId].tsx
-  practice.tsx
-  invite/[code].tsx
 src/
+  app/                       Expo Router routes. Thin: compose features, no business logic.
+    _layout.tsx
+    (onboarding)/            language → course → goal → first lesson → sign-up
+    (tabs)/                  home, courses, friends, profile
+    lesson/[lessonId].tsx
+    practice.tsx
+    invite/[code].tsx
   domain/                    PURE business rules. No React/Expo/Supabase imports. Explicit .ts imports.
     config.ts                all tunable numbers (R30/R31 thresholds, grace-day cap, intervals…)
     time.ts                  LocalDate type, localDateFor(instant, tz), addDays, diffDays

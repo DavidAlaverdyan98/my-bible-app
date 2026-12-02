@@ -82,7 +82,7 @@ If a command in this table doesn't exist yet, say so; don't invent another one s
 ## Code standards
 - TypeScript `strict` + `noUncheckedIndexedAccess`. No `any`; use `unknown` + Zod at boundaries.
 - Named exports. Small modules. Components < 200 lines; extract hooks and subcomponents.
-- Screens in `app/` stay thin; feature logic in `src/features/<feature>/`; shared UI in `src/ui/`.
+- Screens in `src/app/` stay thin; feature logic in `src/features/<feature>/`; shared UI in `src/ui/`.
 - Styling only through theme tokens (`src/ui/tokens.ts`); no inline magic numbers or colours.
 - Errors: typed results (`{ ok: true, value } | { ok: false, error }`) at module boundaries;
   never swallow errors; show a translated, human message in the UI.
@@ -97,3 +97,15 @@ If a command in this table doesn't exist yet, say so; don't invent another one s
   the prompt didn't ask for.
 - You'd need a new paid service, a native module that breaks Expo Go/dev builds, or a large dependency.
 - You're about to delete data, rewrite history, or run a command against a non-local Supabase project.
+
+## Expo
+- Expo changes every SDK release: don't trust memory. Check the `expo` major in package.json and use
+  the matching docs (https://docs.expo.dev/versions/v<major>.0.0/), the Expo MCP server, or
+  https://docs.expo.dev/llms.txt.
+- Routes live in `src/app/` (every file is a screen, `_layout.tsx` defines navigators). Non-route
+  code stays outside it. Import `Link`, `router`, `useLocalSearchParams` from `expo-router`.
+- `ios/` and `android/` are generated (CNG): never edit them; configure via app.json/config plugins.
+- Expo Go only has its bundled native modules; a library with native code needs a development build
+  (so stop and ask first; see "Stop and ask when").
+- `npx expo-doctor` diagnoses dependency/config issues; `npx expo install --fix` repairs versions.
+- Use EAS CLI as `npx eas-cli@latest <command>`.

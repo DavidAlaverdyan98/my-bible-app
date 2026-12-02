@@ -25,7 +25,7 @@ This is a throwaway spike branch: quality rules in AGENTS.md still apply, but sk
 ## P2.1 One hard-coded lesson · CUR
 ```text
 [Tutor preamble]
-Build a screen at app/spike/lesson.tsx that shows one hard-coded lesson: a title, a passage label in
+Build a screen at src/app/spike/lesson.tsx that shows one hard-coded lesson: a title, a passage label in
 words (no verse numbers), a two-sentence summary I'll write myself (use "Summary goes here" for now),
 and one multiple-choice question with three options. Tapping an option shows right/wrong and a short
 explanation. Teach me: Expo Router file-based routes, components and props, useState, Pressable.
