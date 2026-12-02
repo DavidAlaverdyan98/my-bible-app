@@ -167,3 +167,12 @@ New decisions go here, continuing the numbering, each with the date and the prom
 A wrongly answered exercise is shown again at the end of the lesson. If it is wrong again, it comes
 back once more; after that second repeat the app shows the right answer with the explanation and
 moves on (never an endless loop). `mistakes` = total wrong answers; `exerciseCount` = distinct exercises.
+
+**D27 — Content channel (R23)** · `CONFIRMED` · 2026-12-03, raised in P1.3
+`EXPO_PUBLIC_CONTENT_CHANNEL` is one of `development | preview | production`.
+- Not set → `production` (approved lessons only). Fail-safe: forgetting it can only hide drafts,
+  never show them.
+- Any other value (e.g. a typo) → startup error from `src/config/env.ts` naming the variable;
+  never a silent fallback.
+- Developers set `development` in `.env.local` so drafts show. EAS build profiles set it explicitly
+  per build (P4.1): `preview` → `preview`, `production` → `production`.
