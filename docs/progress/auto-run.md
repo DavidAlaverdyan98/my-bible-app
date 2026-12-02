@@ -1,6 +1,6 @@
 # Auto run log
 
-NEXT ACTION: P1.4 plan (create branch feat/design-system from main, write plan below)
+NEXT ACTION: P1.4 merge: full verify, then squash-merge feat/design-system into main
 
 ## Summary
 
@@ -11,40 +11,64 @@ _(written at the end)_
 - [x] SETUP: clean main, tag `before-auto-run`, this log committed
 - [x] 1. P1.3: skipped, already done and merged in 8d5b3db (sync/check work, verify green)
 - [ ] 2. P1.4 design system (`feat/design-system`)
-  - [ ] plan
-  - [ ] implement: tokens + contrast test
-  - [ ] implement: fonts (expo-font, splash until loaded)
-  - [ ] implement: theme (ThemeProvider, useTheme)
-  - [ ] implement: primitives + tests
-  - [ ] implement: dev-only kitchen sink route
-  - [ ] verify
-  - [ ] review (spec-reviewer)
-  - [ ] fix
-  - [ ] merge (squash)
-  - [ ] report
+  - [x] P1.4 plan
+  - [x] P1.4 implement: tokens + contrast test
+  - [x] P1.4 implement: fonts (expo-font, splash until loaded)
+  - [x] P1.4 implement: theme (ThemeProvider, useTheme)
+  - [x] P1.4 implement: primitives + tests
+  - [x] P1.4 implement: dev-only kitchen sink route
+  - [x] P1.4 verify
+  - [x] P1.4 review (spec-reviewer)
+  - [x] P1.4 fix
+  - [ ] P1.4 merge (squash)
+  - [ ] P1.4 report
 - [ ] 3. P1.5 translations (`feat/i18n`)
-  - [ ] plan
-  - [ ] implement: i18n init + locales + typed keys
-  - [ ] implement: plurals (Intl.PluralRules check)
-  - [ ] implement: key-parity test + i18n:todo script
-  - [ ] implement: kitchen sink uses real keys
-  - [ ] verify
-  - [ ] review (spec-reviewer)
-  - [ ] fix
-  - [ ] merge (squash)
-  - [ ] report
+  - [ ] P1.5 plan
+  - [ ] P1.5 implement: i18n init + locales + typed keys
+  - [ ] P1.5 implement: plurals (Intl.PluralRules check)
+  - [ ] P1.5 implement: key-parity test + i18n:todo script
+  - [ ] P1.5 implement: kitchen sink uses real keys
+  - [ ] P1.5 verify
+  - [ ] P1.5 review (spec-reviewer)
+  - [ ] P1.5 fix
+  - [ ] P1.5 merge (squash)
+  - [ ] P1.5 report
 - [ ] 4. Stretch: P3.2 time foundation (`feat/domain-time`), only if 1–3 merged
-  - [ ] plan
-  - [ ] implement: tests first
-  - [ ] implement: time.ts + sync:domain
-  - [ ] verify
-  - [ ] review (spec-reviewer)
-  - [ ] fix
-  - [ ] merge (squash)
-  - [ ] report
+  - [ ] P1.5 plan
+  - [ ] P1.5 implement: tests first
+  - [ ] P1.5 implement: time.ts + sync:domain
+  - [ ] P1.5 verify
+  - [ ] P1.5 review (spec-reviewer)
+  - [ ] P1.5 fix
+  - [ ] P1.5 merge (squash)
+  - [ ] P1.5 report
 - [ ] END: summary at top, NEXT ACTION: done
 
 ## Choices for David to confirm
+
+- **P1.4 fonts (pick):** Noto Sans Armenian for all text. Its file already contains the Latin
+  alphabet and digits (checked in the font's character map: A–z, 0–9, Armenian letters and `։` all
+  present). Its Latin letters follow the Noto Sans design, so a sentence that mixes Armenian and
+  Latin renders in one font, with no fallback switch mid-line. Weights loaded: 400, 600, 700.
+  Alternatives:
+  (a) Noto Sans as a separate Latin family: same design, one more font to load, and it needs
+  per-language font switching for mixed sentences.
+  (b) Inter for Latin: very readable on screens, but its letter shapes differ from Noto Sans
+  Armenian, so mixed sentences look patchy.
+- **P1.4 palette (pick):** warm off-white / warm near-black neutrals, one accent: deep teal (light) /
+  soft teal (dark). Alternatives: muted indigo (cooler, more "app-like"), terracotta (warmest, but
+  close to the error red, which hurts the "never colour alone" readability).
+
+- **P1.4 test setup note (decided, tell me if you prefer otherwise):** Reanimated 4.7's own Jest mock
+  doesn't load under jest-expo here. I tried 4 ways: the worklets resolver, `react-native-reanimated/mock`,
+  mocking both packages, and a resolver for the web build (that one needs a DOM). So `jest.setup.ts` has a
+  small stand-in for the 4 Reanimated APIs `src/ui` uses (`Animated.View`, `useSharedValue`,
+  `useAnimatedStyle`, `useReducedMotion`, `withTiming`). Tests check roles, labels, states and presses,
+  not animation timing. Extend the stand-in when new Reanimated APIs are used.
+- **P1.4 lint scope:** the i18n `no-literal-string` rule now skips `*.test.tsx` and `test-utils/`
+  (fixture strings never reach users), and allows the style-only props `variant`, `tone`, `weight`,
+  `align`, `padding`, `size`, `behavior`, `keyboardShouldPersistTaps` and `contentInsetAdjustmentBehavior`.
+  A hard-coded `<Text>Hello</Text>` in `src/app` still fails lint.
 
 ## Questions for David
 
@@ -53,7 +77,68 @@ _(written at the end)_
   `--environment <profile>` and the EAS env sets the variable. Suggest adding that line to D27 and
   to P4.1. Also add "(see D27)" to docs/architecture.md "Content pipeline". OK to do?
 
+- **P1.4 one-font decision → docs?** docs/architecture.md still says "Noto Sans Armenian + a Latin
+  pairing". The reviewer independently checked the font's character map: all Latin, digits, « » – — …
+  and the Armenian punctuation are present. If you confirm the one-family choice, I'll update
+  architecture.md and record it as D28, so later agents don't "fix" it back. Not done yet, because
+  it changes a doc decision.
+- **P1.4 Armenian sample text:** `src/features/kitchen-sink/samples.ts` has AI-drafted Armenian. Please
+  check it, especially the product terms: "grace days" → «Պահուստային օրեր» and "Practice" → «Կրկնել»
+  are placeholders. Choose these deliberately; they'll become real UI copy.
+- **P1.4 splash colour:** app.json's splash background is still Expo's default blue `#208AEF`, which jumps
+  to the warm palette and has no dark variant. Suggest `#FAF7F2` (light) and `#161412` (dark). Small
+  app.json change, not done because it's outside P1.4's letter.
+
 ## Plans and reports
+
+### P1.4 plan (design system foundation)
+
+Restated: calm, neutral design system in `src/ui` (tokens, fonts, theme, accessible primitives) plus a
+dev-only kitchen sink. Touches AGENTS.md #8 (accessibility), quality-bar "Screens and components".
+
+Dependencies (installed with `npx expo install`): `@expo-google-fonts/noto-sans-armenian` (font files),
+`expo-haptics` (button haptics, works in Expo Go). Reanimated and safe-area-context were already installed.
+
+Files
+- `src/ui/tokens.ts`: `palettes.light|dark` (background, surface, surfaceAlt, textPrimary, textSecondary,
+  accent, onAccent, success, error, warning, border, focus), `spacing` (4-based), `radii`, `typeScale`
+  (display 30 / title 22 / body 17 / caption 14, line height ×1.45), `fontFamilies`, `elevation`,
+  `motion` (durations, press scale), `sizes` (min touch 48, icon 24, progress height).
+  `src/ui/contrast.ts` (WCAG relative luminance + ratio) + `tokens.test.ts`: every text colour on
+  every background it is used on is ≥ 4.5:1 in both themes.
+- `src/ui/fonts.ts`: font map + `useAppFonts()`; `src/app/_layout.tsx`: keep the splash screen until
+  fonts load (`SplashScreen.preventAutoHideAsync` / `hideAsync`), then wrap in `ThemeProvider`.
+- `src/ui/theme/ThemeProvider.tsx`, `src/ui/theme/useTheme.ts`, `src/ui/theme/index.ts`: follows
+  `useColorScheme()`; optional `scheme` prop to force light/dark (used by the kitchen sink).
+- Primitives (each with RNTL tests that query by role/label): `Text.tsx`, `Button.tsx`, `IconButton.tsx`
+  (accessibilityLabel required in its type), `Card.tsx`, `Screen.tsx`, `ProgressBar.tsx`, `Badge.tsx`,
+  `Divider.tsx`, `Spacer.tsx`, shared `usePressFeedback.ts` (Reanimated scale, off under reduced
+  motion), `icons/CloseIcon.tsx` (drawn with Views, no icon font), `src/ui/index.ts` barrel.
+- Kitchen sink: `src/app/dev/_layout.tsx` redirects to `/` when `!__DEV__` (tested);
+  `src/app/dev/kitchen-sink.tsx` thin route; content in `src/features/kitchen-sink/` (sections +
+  sample strings, hy/en toggle, both themes side by side, a note on testing the largest font).
+- `jest.setup.ts` for Reanimated's `setUpTests()` if needed.
+
+Tests: contrast for every pair; Text variants/scaling; Button roles, disabled/busy states, onPress +
+haptic, no press when disabled/loading, min height 48; IconButton label; ProgressBar accessibilityValue;
+Badge/Card/Divider/Spacer render; ThemeProvider follows the system and the override; dev layout
+redirects in production.
+
+### P1.4 review outcome
+
+Spec-reviewer: no blockers. Fixed:
+- font weights imported by subpath, so only 3 of 9 TTFs ship (saves ~300 KB per build and per update)
+- navigation theme from our palette (no light flash in dark mode)
+- `KeyboardAvoidingView` uses padding on Android too (edge-to-edge); sample input added to the kitchen sink
+- font load error warned in dev with TODO(P6.9)
+- CloseIcon hidden from TalkBack too, and its test now checks that
+- nits: stroke token, disabled-opacity comment, `gap` instead of Spacers in the wrapping row
+
+Left as is:
+- Text/Card `style` accepts any style (typed narrowing later)
+- `focus` colour not used by any component yet
+- fonts loaded at runtime (the expo-font config plugin can embed them at build time later, for cold start)
+- index.tsx imports the kitchen-sink samples for its dev button: P1.5 must replace that label too
 
 ## RULES
 

@@ -1,20 +1,26 @@
 import Constants from 'expo-constants';
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 
-// Placeholder until the design system (P1.4) and translations (P1.5) exist.
-// The name comes from app.json so there is no hard-coded UI string here.
+import { samples } from '@/features/kitchen-sink/samples';
+import { Button, Screen, Text } from '@/ui';
+
+const KITCHEN_SINK_ROUTE = '/dev/kitchen-sink';
+
+// Placeholder home until onboarding/home (P3.8). The name comes from app.json, so no UI string here.
+// In development a button opens the kitchen sink; production builds don't show it (and /dev redirects).
 export default function Index() {
   return (
-    <View style={styles.container}>
-      <Text>{Constants.expoConfig?.name}</Text>
-    </View>
+    <Screen>
+      <Text variant="display" align="center">
+        {Constants.expoConfig?.name}
+      </Text>
+      {__DEV__ ? (
+        <Button
+          label={samples.en.title}
+          variant="secondary"
+          onPress={() => router.push(KITCHEN_SINK_ROUTE)}
+        />
+      ) : null}
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

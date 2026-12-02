@@ -94,6 +94,8 @@ module.exports = defineConfig([
   {
     // Every user-facing string goes through t('…') (AGENTS.md non-negotiable 8).
     files: ['src/app/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}', 'src/ui/**/*.{ts,tsx}'],
+    // Test fixtures ("Continue", "Inside") are never shown to users.
+    ignores: ['**/*.test.{ts,tsx}', '**/test-utils/**'],
     plugins: { i18next },
     rules: {
       'i18next/no-literal-string': [
@@ -120,6 +122,17 @@ module.exports = defineConfig([
               'pointerEvents',
               'importantForAccessibility',
               'accessibilityLiveRegion',
+              'keyboardShouldPersistTaps',
+              'contentInsetAdjustmentBehavior',
+              'behavior',
+              // src/ui token props: they pick a style, they never hold text.
+              'variant',
+              'tone',
+              'weight',
+              'align',
+              'padding',
+              'size',
+              'scheme',
             ],
           },
           // Only digits/punctuation and emoji may appear as literal JSX text.
