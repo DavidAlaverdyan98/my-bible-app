@@ -40,7 +40,8 @@ src/
     invite/[code].tsx
   domain/                    PURE business rules. No React/Expo/Supabase imports. Explicit .ts imports.
     config.ts                all tunable numbers (R30/R31 thresholds, grace-day cap, intervals…)
-    time.ts                  LocalDate type, localDateFor(instant, tz), addDays, diffDays
+    time.ts                  LocalDate (parseLocalDate), localDateFor/localTimeOfDay(instant, tz),
+                             addDays, diffDays, compareLocalDate, daysBetween, canonicalTimeZone
     streak.ts                replayStreak(history, today, …) (D4–D6)
     dailyGoal.ts             todayTotal, goalMet, splitGoal (R7–R9, D14)
     review.ts                nextLevel, dueDate, selectPracticeItems (R16–R20, D15)

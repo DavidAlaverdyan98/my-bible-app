@@ -1,6 +1,6 @@
 # Auto run log
 
-NEXT ACTION: P3.2 plan (create branch feat/domain-time from main)
+NEXT ACTION: P3.2 merge: squash-merge feat/domain-time into main (verify green: 232 tests)
 
 ## Summary
 
@@ -34,14 +34,14 @@ _(written at the end)_
   - [x] P1.5 merge (squash)
   - [x] P1.5 report
 - [ ] 4. Stretch: P3.2 time foundation (`feat/domain-time`), only if 1–3 merged
-  - [ ] P1.5 plan
-  - [ ] P1.5 implement: tests first
-  - [ ] P1.5 implement: time.ts + sync:domain
-  - [ ] P1.5 verify
-  - [ ] P1.5 review (spec-reviewer)
-  - [ ] P1.5 fix
-  - [ ] P1.5 merge (squash)
-  - [ ] P1.5 report
+  - [x] P3.2 plan
+  - [x] P3.2 implement: tests first
+  - [x] P3.2 implement: time.ts + sync:domain
+  - [x] P3.2 verify
+  - [x] P3.2 review (spec-reviewer)
+  - [x] P3.2 fix
+  - [ ] P3.2 merge (squash)
+  - [ ] P3.2 report
 - [ ] END: summary at top, NEXT ACTION: done
 
 ## Choices for David to confirm
@@ -96,6 +96,16 @@ _(written at the end)_
 - **P1.5 polyfill on the phone:** in a dev build, check `(Intl.PluralRules as { polyfill?: boolean }).polyfill`
   (e.g. a temporary `console.log` in `src/i18n/index.ts`). `true` means Hermes lacked
   `PluralRules`/`selectRange` and the polyfill is in use. Either way, plurals are tested for both paths.
+
+- **P3.2 store canonical time zones (D3 note?):** `canonicalTimeZone('asia/yerevan')` returns
+  `Asia/Yerevan`. I suggest adding to D3: "the server stores the zone as `canonicalTimeZone` returns
+  it, and compares canonical names", so a spelling change doesn't count as a time-zone change and
+  doesn't use up R32's 24 h window. Engines may canonicalise aliases differently (e.g.
+  Asia/Calcutta vs Asia/Kolkata), so the server's value should be the one that's stored. OK to record?
+- **P3.2 on-device check (Hermes):** Jest runs on Node only. In a dev build on one Android phone and
+  the iPhone, temporarily log `localDateFor` / `localTimeOfDay` for the Berlin DST rows in
+  `src/domain/time.test.ts` and compare with the expected values (e.g. `2024-03-31T01:00:00Z` in
+  Europe/Berlin → minute 180). That confirms Hermes honours `hourCycle`, `era` and time zones.
 
 ## Plans and reports
 
@@ -258,6 +268,56 @@ Phone checks:
    in hy. (The in-memory choice is lost on restart until P3.6.)
 4. Plurals: "About 5 minutes" and "You have 2 grace days" read correctly.
 5. Optional: the polyfill check under "Questions for David".
+
+### P3.2 plan (time foundation)
+
+Restated: pure `src/domain/time.ts` per D2: `LocalDate` days in a given IANA zone, calendar
+arithmetic without milliseconds, tests first. Touches R10, R13, D2, D3 (zones), and later the R21
+reminder (`localTimeOfDay`).
+
+Design
+- `LocalDate`: branded string `YYYY-MM-DD`, years 0001–9999, a real calendar date (leap years per
+  the Gregorian rules). `isLocalDate(v)` is a type guard; `parseLocalDate(s)` returns
+  `Result<LocalDate, string>` (module boundary).
+- Calendar maths on an integer day number (civil-from-days algorithm), so it needs no `Date`, no
+  milliseconds and no time zones: `addDays`, `diffDays(a, b)` (= a − b in days), `compareLocalDate`
+  (−1/0/1), `daysBetween(a, b)` (inclusive ascending list, empty when a > b). Out-of-range results
+  throw a RangeError (a programming error, not user input).
+- `localDateFor(instantIso, timeZone)`: strict ISO instant (`Z` or ±hh:mm), then
+  `Intl.DateTimeFormat` with the given `timeZone` (never the device default), Gregorian/latn,
+  `hourCycle: 'h23'`. Formatters are cached per zone (deterministic memo). Invalid input throws a
+  RangeError; callers validate first with `isValidTimeZone`.
+- `isValidTimeZone(tz)`: accepted by Intl and a name, not an offset string (D3 says IANA).
+- `localTimeOfDay(instantIso, tz)`: wall-clock minutes since local midnight (hour × 60 + minute),
+  for "is it past 19:00 here". On DST days this is the clock reading, not the elapsed time.
+- `domainConfig` needs nothing new.
+
+Tests (`src/domain/time.test.ts`; generators in `src/domain/test-utils/arbitraries.ts`)
+- Zones: Asia/Yerevan (+4), America/Los_Angeles (negative, DST), Europe/Berlin (both 2024 DST
+  switches), Pacific/Kiritimati (+14), the date line (Kiritimati vs Pacific/Pago_Pago: same instant,
+  two calendar days apart), leap days (2024-02-29 valid; 2023-, 1900- and 2100-02-29 invalid;
+  2000-02-29 valid), year boundary.
+- fast-check: `addDays(addDays(d, n), -n) = d`; `diffDays(addDays(d, n), d) = n`; within a zone,
+  `localDateFor` is monotonic in the instant and each local day is one contiguous interval (stable
+  for any instant inside it); `daysBetween` length = diff + 1.
+- Then `npm run sync:domain`.
+
+### P3.2 review outcome
+
+Spec-reviewer: no blockers. Fixed:
+- year padding (0500 works) and the BC boundary (era checked, tested on its own)
+- stricter instant pattern (hour ≤ 23, offset ≤ ±14, so V8, Hermes and Deno read the same strings) +
+  Postgres microsecond instants
+- `wallClockMinutes` tolerates the hour "24" quirk and rejects anything else
+- `canonicalTimeZone` added; the formatter cache is keyed by canonical name
+- Berlin minute-before rows; a cheaper "stable within a day" property
+- generators now also produce ±offset and microsecond instants
+- lint blocks rule code from importing test-utils (also a single test-utils.ts)
+- `daysBetween` computes its end once
+- doc comments say when to validate first
+- architecture.md's time.ts line updated
+
+Not done: Deno parity tests (Phase 5, `test:functions`); a CI job with a non-UTC `TZ` (cheap later).
 
 ## RULES
 

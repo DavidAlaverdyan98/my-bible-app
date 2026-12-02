@@ -53,13 +53,22 @@ module.exports = defineConfig([
   },
   {
     files: ['src/domain/**/*.{ts,tsx}'],
-    ignores: ['src/domain/**/*.test.{ts,tsx}'],
+    ignores: [
+      'src/domain/**/*.test.{ts,tsx}',
+      'src/domain/**/test-utils/**',
+      'src/domain/**/test-utils.ts',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             ...frameworkImports,
+            {
+              // test-utils are not copied to the server (D23): rule code importing them would break there.
+              group: ['**/test-utils', '**/test-utils/**', '**/test-utils.ts'],
+              message: 'Business rules must not import test helpers (they are not synced, D23).',
+            },
             {
               regex: '^[^.]',
               message:
@@ -85,8 +94,12 @@ module.exports = defineConfig([
     },
   },
   {
-    // Domain tests are not copied to the server, so test libraries (fast-check) are allowed.
-    files: ['src/domain/**/*.test.{ts,tsx}'],
+    // Domain tests and test-utils are not copied to the server (D23), so test libraries are allowed.
+    files: [
+      'src/domain/**/*.test.{ts,tsx}',
+      'src/domain/**/test-utils/**/*.{ts,tsx}',
+      'src/domain/**/test-utils.ts',
+    ],
     rules: {
       'no-restricted-imports': ['error', { patterns: frameworkImports }],
     },
