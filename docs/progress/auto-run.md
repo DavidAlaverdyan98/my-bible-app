@@ -1,6 +1,6 @@
 # Auto run log
 
-NEXT ACTION: P1.5 merge: full verify, then squash-merge feat/i18n into main
+NEXT ACTION: P3.2 plan (create branch feat/domain-time from main)
 
 ## Summary
 
@@ -22,7 +22,7 @@ _(written at the end)_
   - [x] P1.4 fix
   - [x] P1.4 merge (squash)
   - [x] P1.4 report
-- [ ] 3. P1.5 translations (`feat/i18n`)
+- [x] 3. P1.5 translations (`feat/i18n`)
   - [x] P1.5 plan
   - [x] P1.5 implement: i18n init + locales + typed keys
   - [x] P1.5 implement: plurals (Intl.PluralRules check)
@@ -31,8 +31,8 @@ _(written at the end)_
   - [x] P1.5 verify
   - [x] P1.5 review (spec-reviewer)
   - [x] P1.5 fix
-  - [ ] P1.5 merge (squash)
-  - [ ] P1.5 report
+  - [x] P1.5 merge (squash)
+  - [x] P1.5 report
 - [ ] 4. Stretch: P3.2 time foundation (`feat/domain-time`), only if 1–3 merged
   - [ ] P1.5 plan
   - [ ] P1.5 implement: tests first
@@ -229,6 +229,35 @@ Spec-reviewer: no blockers. Fixed:
 
 Later, not now: a `--strict` `i18n:todo` for release CI (P6), so "TODO-HY" can't ship to Armenian
 users. Optional: expo-localization `supportedLocales` for the per-app language setting.
+
+### P1.5 report (merged to main as 219e7e4)
+
+Files:
+- `src/i18n/`: index.ts (init, setLanguage, currentLanguage), languages.ts (pickInitialLanguage),
+  messages.ts (flatten, todoKeys), i18next.d.ts (typed keys), locales/en.json + hy.json, README.md
+  ("Adding a string")
+- `scripts/i18n-todo.ts` + `npm run i18n:todo`
+- `src/features/kitchen-sink/`: on `t()`; typographySamples.ts (mixed-script font fixtures); samples.ts removed
+- `src/app/_layout.tsx` imports `@/i18n`; `src/app/index.tsx` dev button uses `t()`
+- Dependencies: i18next, react-i18next, expo-localization (+ its app.json plugin), intl-pluralrules
+
+Tests added (133 total):
+- i18n.test (key parity, no empty values, placeholder parity, en/hy plurals, initial language,
+  setLanguage, todoKeys, typed-key typo is a TS error)
+- pluralPolyfill.test (the Hermes path)
+- KitchenSink.test (switching changes every visible string and the screen-reader labels)
+
+How to add a string: see `src/i18n/README.md`. In short: add the key to en.json, add the same key to
+hy.json (Armenian, or "TODO-HY …"), then use `t('group.key')`.
+
+Phone checks:
+1. Kitchen sink › "Switch language": every visible string becomes "TODO-HY …", and back again. The
+   three mixed Armenian/Latin font-check lines stay as they are (that's intended).
+2. TalkBack/VoiceOver after switching: × and the progress bar read their TODO-HY labels.
+3. Set the phone language to Armenian (Հայերեն), then force-quit and reopen: the kitchen sink starts
+   in hy. (The in-memory choice is lost on restart until P3.6.)
+4. Plurals: "About 5 minutes" and "You have 2 grace days" read correctly.
+5. Optional: the polyfill check under "Questions for David".
 
 ## RULES
 
