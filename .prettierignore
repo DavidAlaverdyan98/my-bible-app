@@ -1,0 +1,15 @@
+# Hand-written docs and agent kit: formatting them would rewrite tables and lists.
+*.md
+docs/
+prompts/
+.claude/
+.cursor/
+
+# Generated
+coverage/
+dist/
+.expo/
+package-lock.json
+
+# Binary/tool-generated assets
+assets/

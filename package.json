@@ -28,7 +28,22 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-i18next": "^6.1.5",
+    "fast-check": "^4.11.0",
+    "globals": "^17.15.0",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
+    "simple-git-hooks": "^2.14.0",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -36,7 +51,26 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "test": "jest --coverage",
+    "test:domain": "jest src/domain --coverage",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "sync:domain": "tsx scripts/sync-domain.ts",
+    "check:domain": "tsx scripts/check-domain.ts",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run validate:content && npm run check:domain",
+    "prepare": "simple-git-hooks"
   },
-  "private": true
+  "private": true,
+  "simple-git-hooks": {
+    "pre-commit": "npx lint-staged"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "eslint --fix --max-warnings=0",
+      "prettier --write"
+    ],
+    "*.{json,yml,yaml}": "prettier --write"
+  }
 }
