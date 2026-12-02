@@ -1,6 +1,6 @@
 # Auto run log
 
-NEXT ACTION: P1.4 merge: full verify, then squash-merge feat/design-system into main
+NEXT ACTION: P1.5 plan (create branch feat/i18n from main)
 
 ## Summary
 
@@ -10,7 +10,7 @@ _(written at the end)_
 
 - [x] SETUP: clean main, tag `before-auto-run`, this log committed
 - [x] 1. P1.3: skipped, already done and merged in 8d5b3db (sync/check work, verify green)
-- [ ] 2. P1.4 design system (`feat/design-system`)
+- [x] 2. P1.4 design system (`feat/design-system`)
   - [x] P1.4 plan
   - [x] P1.4 implement: tokens + contrast test
   - [x] P1.4 implement: fonts (expo-font, splash until loaded)
@@ -20,8 +20,8 @@ _(written at the end)_
   - [x] P1.4 verify
   - [x] P1.4 review (spec-reviewer)
   - [x] P1.4 fix
-  - [ ] P1.4 merge (squash)
-  - [ ] P1.4 report
+  - [x] P1.4 merge (squash)
+  - [x] P1.4 report
 - [ ] 3. P1.5 translations (`feat/i18n`)
   - [ ] P1.5 plan
   - [ ] P1.5 implement: i18n init + locales + typed keys
@@ -139,6 +139,38 @@ Left as is:
 - `focus` colour not used by any component yet
 - fonts loaded at runtime (the expo-font config plugin can embed them at build time later, for cold start)
 - index.tsx imports the kitchen-sink samples for its dev button: P1.5 must replace that label too
+
+### P1.4 report (merged to main as 4ca98de)
+
+Files:
+- `src/ui/`: tokens.ts, contrast.ts, fonts.ts, Text, Button, IconButton, Card, Screen, ProgressBar,
+  Badge, Layout (Divider, Spacer), icons/CloseIcon, usePressFeedback, theme/ (ThemeProvider, useTheme,
+  navigationTheme), index.ts, test-utils/renderWithTheme
+- `src/features/kitchen-sink/`: KitchenSink, Showcase, SampleInput, samples
+- `src/app/`: _layout.tsx (splash until fonts, theme, navigation theme), index.tsx (dev button),
+  dev/_layout.tsx (redirect when not __DEV__), dev/kitchen-sink.tsx
+- `jest.setup.ts`, jest.config.js (setupFiles), eslint.config.js (i18n rule scope)
+- Dependencies: @expo-google-fonts/noto-sans-armenian, expo-haptics
+
+Tests added (117 total, all green):
+- tokens.test (every text/background pair in both themes ≥ 4.5:1, focus ≥ 3:1, scales)
+- theme.test, navigationTheme.test, Button.test (Button + IconButton), primitives.test,
+  usePressFeedback.test (reduced motion), KitchenSink.test (both themes, hy/en toggle, dev route
+  redirects in production)
+
+Phone checks (Expo Go, on the cheap Android phone and the iPhone):
+1. `npx expo start`, open the app. Tap the "Kitchen sink" button on the home screen.
+2. Light and dark panels both look calm and readable. Switch the phone to dark mode: the page
+   background and the back transition have no white/grey flash.
+3. Tap "Show Armenian". Every string changes, and the mixed sentence (Armenian + "Bible Steps" +
+   "(Continue)") is in one consistent font, with no letters cut off top or bottom.
+4. Set the largest system font size (steps are shown on the page): nothing is cut off, buttons
+   grow, and the page scrolls.
+5. Press buttons: gentle shrink plus a light haptic. With Reduce Motion on (iPhone: Accessibility ›
+   Motion; Android: Remove animations), there's no shrink.
+6. Tap the input at the bottom: the keyboard must not cover it (especially on Android).
+7. TalkBack/VoiceOver: buttons read their label; "Saving" reads as busy and "Locked" as dimmed or
+   disabled; the progress bar reads 60 %; the × reads "Close"; dividers are skipped.
 
 ## RULES
 
