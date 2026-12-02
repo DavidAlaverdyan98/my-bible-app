@@ -2,9 +2,6 @@
   "mcpServers": {
     "expo": {
       "url": "https://mcp.expo.dev/mcp"
-    },
-    "supabase": {
-      "url": "https://mcp.supabase.com/mcp?project_ref=YOUR_DEV_PROJECT_REF&read_only=true&features=database,docs,debugging,development"
     }
   }
 }
