@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -15,12 +16,13 @@ import {
   useTheme,
 } from '@/ui';
 
-import type { Samples } from './samples';
+import { typographySamples } from './typographySamples';
 
 const noop = () => undefined;
 
-function Components({ s, heading }: { s: Samples; heading: string }) {
+function Components({ heading }: { heading: string }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   return (
     <View
       style={[styles.panel, { backgroundColor: colors.background, borderColor: colors.border }]}
@@ -28,40 +30,49 @@ function Components({ s, heading }: { s: Samples; heading: string }) {
       <Text variant="caption" tone="secondary">
         {heading}
       </Text>
-      <Text variant="display">{s.display}</Text>
-      <Text variant="title">{s.heading}</Text>
-      <Text>{s.body}</Text>
-      <Text>{s.mixed}</Text>
+      <Text variant="display">{t('home.welcomeBack')}</Text>
+      <Text variant="title">{t('lesson.todaysLesson')}</Text>
+      <Text>{t('dev.kitchenSink.sampleBody')}</Text>
       <Text variant="caption" tone="secondary">
-        {s.caption}
+        {t('home.aboutMinutes', { count: 5 })}
       </Text>
       <Divider />
-      <Button label={s.primary} onPress={noop} />
-      <Button label={s.secondary} variant="secondary" onPress={noop} />
-      <Button label={s.ghost} variant="ghost" onPress={noop} />
-      <Button label={s.loading} loading onPress={noop} />
-      <Button label={s.disabled} disabled onPress={noop} />
+      <Text variant="caption" tone="secondary">
+        {t('dev.kitchenSink.fontCheck')}
+      </Text>
+      {typographySamples.map((sample) => (
+        <Text key={sample}>{sample}</Text>
+      ))}
+      <Divider />
+      <Button label={t('common.continue')} onPress={noop} />
+      <Button label={t('home.practice')} variant="secondary" onPress={noop} />
+      <Button label={t('common.notNow')} variant="ghost" onPress={noop} />
+      <Button label={t('common.saving')} loading onPress={noop} />
+      <Button label={t('lesson.locked')} disabled onPress={noop} />
       <View style={styles.row}>
-        <IconButton icon={<CloseIcon />} accessibilityLabel={s.close} onPress={noop} />
-        <Badge label={s.badgeNew} tone="accent" />
-        <Badge label={s.badgeDone} tone="success" />
-        <Badge label={s.badgeDraft} tone="warning" />
+        <IconButton icon={<CloseIcon />} accessibilityLabel={t('common.close')} onPress={noop} />
+        <Badge label={t('lesson.new')} tone="accent" />
+        <Badge label={t('lesson.done')} tone="success" />
+        <Badge label={t('lesson.draft')} tone="warning" />
       </View>
-      <ProgressBar value={0.6} accessibilityLabel={s.progress} />
+      <ProgressBar value={0.6} accessibilityLabel={t('home.todaysGoal')} />
       <Card>
-        <Text variant="title">{s.cardTitle}</Text>
+        <Text variant="title">{t('home.graceDaysTitle')}</Text>
         <Spacer size="xs" />
-        <Text tone="secondary">{s.cardBody}</Text>
+        <Text tone="secondary">{t('home.graceDaysBody', { count: 2 })}</Text>
       </Card>
     </View>
   );
 }
 
 /** Every src/ui component in one forced theme. */
-export function Showcase({ s, scheme }: { s: Samples; scheme: tokens.ColorScheme }) {
+export function Showcase({ scheme }: { scheme: tokens.ColorScheme }) {
+  const { t } = useTranslation();
+  const heading =
+    scheme === 'light' ? t('dev.kitchenSink.lightTheme') : t('dev.kitchenSink.darkTheme');
   return (
     <ThemeProvider scheme={scheme}>
-      <Components s={s} heading={scheme === 'light' ? s.lightTheme : s.darkTheme} />
+      <Components heading={heading} />
     </ThemeProvider>
   );
 }

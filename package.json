@@ -13,14 +13,18 @@
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
     "expo-linking": "~58.0.17",
+    "expo-localization": "~58.0.5",
     "expo-router": "~58.0.33",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "i18next": "^27.2.10",
+    "intl-pluralrules": "^2.0.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-i18next": "^18.0.3",
     "react-native": "0.88.1",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "4.7.1",
@@ -64,7 +68,8 @@
     "sync:domain": "tsx scripts/sync-domain.ts",
     "check:domain": "tsx scripts/check-domain.ts",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run validate:content && npm run check:domain",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "i18n:todo": "tsx scripts/i18n-todo.ts"
   },
   "private": true,
   "simple-git-hooks": {

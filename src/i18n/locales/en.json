@@ -1,0 +1,37 @@
+{
+  "common": {
+    "close": "Close",
+    "continue": "Continue",
+    "notNow": "Not now",
+    "saving": "Saving"
+  },
+  "home": {
+    "welcomeBack": "Welcome back",
+    "todaysGoal": "Today's goal",
+    "practice": "Practice",
+    "aboutMinutes_one": "About {{count}} minute",
+    "aboutMinutes_other": "About {{count}} minutes",
+    "graceDaysTitle": "Grace days",
+    "graceDaysBody_one": "You have {{count}} grace day. It keeps your streak safe on a busy day.",
+    "graceDaysBody_other": "You have {{count}} grace days. They keep your streak safe on a busy day."
+  },
+  "lesson": {
+    "todaysLesson": "Today's lesson",
+    "locked": "Locked",
+    "done": "Done",
+    "new": "New",
+    "draft": "Draft"
+  },
+  "dev": {
+    "kitchenSink": {
+      "title": "Kitchen sink",
+      "switchLanguage": "Switch language",
+      "fontNote": "To test the largest text: Android: Settings › Display › Font size. iPhone: Settings › Accessibility › Display & Text Size › Larger Text. Then come back here.",
+      "lightTheme": "Light theme",
+      "darkTheme": "Dark theme",
+      "sampleBody": "A short lesson about a sample passage, in calm and simple words.",
+      "inputPlaceholder": "Type here: the keyboard must not cover this field",
+      "fontCheck": "Font check: Armenian and Latin letters in one line"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Auto run log
 
-NEXT ACTION: P1.5 plan (create branch feat/i18n from main)
+NEXT ACTION: P1.5 merge: full verify, then squash-merge feat/i18n into main
 
 ## Summary
 
@@ -23,14 +23,14 @@ _(written at the end)_
   - [x] P1.4 merge (squash)
   - [x] P1.4 report
 - [ ] 3. P1.5 translations (`feat/i18n`)
-  - [ ] P1.5 plan
-  - [ ] P1.5 implement: i18n init + locales + typed keys
-  - [ ] P1.5 implement: plurals (Intl.PluralRules check)
-  - [ ] P1.5 implement: key-parity test + i18n:todo script
-  - [ ] P1.5 implement: kitchen sink uses real keys
-  - [ ] P1.5 verify
-  - [ ] P1.5 review (spec-reviewer)
-  - [ ] P1.5 fix
+  - [x] P1.5 plan
+  - [x] P1.5 implement: i18n init + locales + typed keys
+  - [x] P1.5 implement: plurals (Intl.PluralRules check)
+  - [x] P1.5 implement: key-parity test + i18n:todo script
+  - [x] P1.5 implement: kitchen sink uses real keys
+  - [x] P1.5 verify
+  - [x] P1.5 review (spec-reviewer)
+  - [x] P1.5 fix
   - [ ] P1.5 merge (squash)
   - [ ] P1.5 report
 - [ ] 4. Stretch: P3.2 time foundation (`feat/domain-time`), only if 1–3 merged
@@ -88,6 +88,14 @@ _(written at the end)_
 - **P1.4 splash colour:** app.json's splash background is still Expo's default blue `#208AEF`, which jumps
   to the warm palette and has no dark variant. Suggest `#FAF7F2` (light) and `#161412` (dark). Small
   app.json change, not done because it's outside P1.4's letter.
+
+- **P1.5 device language (record as D?):** with no saved choice, the app starts in hy only if the
+  device's *first* preferred language is Armenian. A device set to `['ru', 'hy']` starts in English.
+  Onboarding (R1) asks for the language anyway, so this only sets the first screen. OK to record as
+  D28 (or D29, if the font decision takes D28)?
+- **P1.5 polyfill on the phone:** in a dev build, check `(Intl.PluralRules as { polyfill?: boolean }).polyfill`
+  (e.g. a temporary `console.log` in `src/i18n/index.ts`). `true` means Hermes lacked
+  `PluralRules`/`selectRange` and the polyfill is in use. Either way, plurals are tested for both paths.
 
 ## Plans and reports
 
@@ -171,6 +179,56 @@ Phone checks (Expo Go, on the cheap Android phone and the iPhone):
 6. Tap the input at the bottom: the keyboard must not cover it (especially on Android).
 7. TalkBack/VoiceOver: buttons read their label; "Saving" reads as busy and "Locked" as dimmed or
    disabled; the progress bar reads 60 %; the × reads "Close"; dividers are skipped.
+
+### P1.5 plan (translations hy + en)
+
+Restated: i18next + react-i18next + expo-localization, typed keys, plurals via Intl.PluralRules,
+hy/en key-parity test, TODO-HY placeholders plus `npm run i18n:todo`, kitchen sink on real keys.
+Touches AGENTS.md #8 and .claude/rules/ui.md.
+
+Dependencies: i18next, react-i18next, expo-localization (`npx expo install`; this also added the
+expo-localization config plugin to app.json), intl-pluralrules (polyfill, see below).
+
+Files
+- `src/i18n/locales/en.json`, `hy.json`: one `translation` namespace with nested groups
+  `common.*`, `home.*`, `lesson.*`, `settings.*`, `onboarding.*` (only keys used now) and `dev.*`
+  (kitchen sink). hy values = `TODO-HY <English>`.
+- `src/i18n/languages.ts`: `AppLanguage = 'hy' | 'en'`,
+  `pickInitialLanguage(saved, deviceLanguageCodes)`: saved choice, else device language if hy,
+  else en. Pure and tested.
+- `src/i18n/index.ts`: polyfill import first, sync init (`initAsync: false`), fallback en,
+  `setLanguage()` / `getSavedLanguage()` in memory (TODO(P3.6): persist via settingsRepo).
+- `src/i18n/i18next.d.ts`: `CustomTypeOptions` with `typeof en`, so a key typo is a TS error
+  (checked by a test using `@ts-expect-error`, which fails if the error ever disappears).
+- `src/i18n/messages.ts`: `flattenMessages()` + `todoKeys()`, shared by the tests and
+  `scripts/i18n-todo.ts` (`npm run i18n:todo`, cross-platform via tsx).
+- Tests: key parity + no empty values; plurals (en: 1 → one, 0 → other; hy: 0 and 1 → one, per
+  CLDR); `pickInitialLanguage`; `todoKeys`; typed-key check; kitchen sink switches every string.
+- Kitchen sink + the index dev button use `t()`. The mixed Armenian/Latin font check moves to
+  `src/features/kitchen-sink/typographySamples.ts`. It's a font fixture, not UI copy: with hy =
+  TODO-HY English there would otherwise be no Armenian left to check the font with.
+- Root layout imports `@/i18n` so translations are ready before the first render.
+
+Plurals decision: Hermes' Intl support has historically not included `PluralRules`, and the Expo docs
+don't say whether SDK 58's Hermes does. `intl-pluralrules/polyfill` (corrected after review: ~35 KB unminified,
+all CLDR locales, always bundled) replaces the native one only when it is missing or lacks
+`selectRange`. i18next v24+ has no non-Intl fallback, so this is the smallest option without custom
+plural code. Phone check: see the P1.5 report.
+
+### P1.5 review outcome
+
+Spec-reviewer: no blockers. Fixed:
+- a test of the polyfill class itself for hy/en, including `pluralCategories`. Node's native Intl had
+  hidden the path that runs on Hermes.
+- the polyfill's size and behaviour described correctly
+- the language-switch test now also checks screen-reader labels
+- comments on the unawaited promises
+- TODO(P3.6) notes test reset + kitchen-sink toggle
+- README wording on what lint catches
+- `resources` no longer exported
+
+Later, not now: a `--strict` `i18n:todo` for release CI (P6), so "TODO-HY" can't ship to Armenian
+users. Optional: expo-localization `supportedLocales` for the per-app language setting.
 
 ## RULES
 

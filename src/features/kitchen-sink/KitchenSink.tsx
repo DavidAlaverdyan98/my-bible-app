@@ -1,34 +1,36 @@
-import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import { currentLanguage, setLanguage } from '@/i18n';
 import { Button, Card, Screen, Text } from '@/ui';
 
 import { SampleInput } from './SampleInput';
-import { samples, type SampleLanguage } from './samples';
 import { Showcase } from './Showcase';
 
-const otherLanguage: Record<SampleLanguage, SampleLanguage> = { en: 'hy', hy: 'en' };
-
-/** Dev-only page showing every src/ui component in light and dark, with hy/en sample text. */
+/** Dev-only page showing every src/ui component in light and dark, in hy or en. */
 export function KitchenSink() {
-  const [language, setLanguage] = useState<SampleLanguage>('en');
-  const s = samples[language];
+  // useTranslation re-renders this page (and every t() below it) when the language changes.
+  const { t } = useTranslation();
+  // changeLanguage with bundled resources can't fail on I/O, so the promise is not awaited.
+  const toggleLanguage = () => {
+    void setLanguage(currentLanguage() === 'en' ? 'hy' : 'en');
+  };
   return (
     <Screen>
-      <Text variant="display">{s.title}</Text>
+      <Text variant="display">{t('dev.kitchenSink.title')}</Text>
       <Button
-        label={s.switchLanguage}
+        label={t('dev.kitchenSink.switchLanguage')}
         variant="secondary"
-        onPress={() => setLanguage(otherLanguage[language])}
+        onPress={toggleLanguage}
       />
       <Card>
         <Text variant="caption" tone="secondary">
-          {s.fontNote}
+          {t('dev.kitchenSink.fontNote')}
         </Text>
       </Card>
-      <Showcase s={s} scheme="light" />
-      <Showcase s={s} scheme="dark" />
+      <Showcase scheme="light" />
+      <Showcase scheme="dark" />
       {/* Last on the page, so the keyboard would cover it if Screen didn't avoid it. */}
-      <SampleInput placeholder={s.inputPlaceholder} />
+      <SampleInput placeholder={t('dev.kitchenSink.inputPlaceholder')} />
     </Screen>
   );
 }

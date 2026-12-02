@@ -1,0 +1,37 @@
+{
+  "common": {
+    "close": "TODO-HY Close",
+    "continue": "TODO-HY Continue",
+    "notNow": "TODO-HY Not now",
+    "saving": "TODO-HY Saving"
+  },
+  "home": {
+    "welcomeBack": "TODO-HY Welcome back",
+    "todaysGoal": "TODO-HY Today's goal",
+    "practice": "TODO-HY Practice",
+    "aboutMinutes_one": "TODO-HY About {{count}} minute",
+    "aboutMinutes_other": "TODO-HY About {{count}} minutes",
+    "graceDaysTitle": "TODO-HY Grace days",
+    "graceDaysBody_one": "TODO-HY You have {{count}} grace day. It keeps your streak safe on a busy day.",
+    "graceDaysBody_other": "TODO-HY You have {{count}} grace days. They keep your streak safe on a busy day."
+  },
+  "lesson": {
+    "todaysLesson": "TODO-HY Today's lesson",
+    "locked": "TODO-HY Locked",
+    "done": "TODO-HY Done",
+    "new": "TODO-HY New",
+    "draft": "TODO-HY Draft"
+  },
+  "dev": {
+    "kitchenSink": {
+      "title": "TODO-HY Kitchen sink",
+      "switchLanguage": "TODO-HY Switch language",
+      "fontNote": "TODO-HY To test the largest text: Android: Settings › Display › Font size. iPhone: Settings › Accessibility › Display & Text Size › Larger Text. Then come back here.",
+      "lightTheme": "TODO-HY Light theme",
+      "darkTheme": "TODO-HY Dark theme",
+      "sampleBody": "TODO-HY A short lesson about a sample passage, in calm and simple words.",
+      "inputPlaceholder": "TODO-HY Type here: the keyboard must not cover this field",
+      "fontCheck": "TODO-HY Font check: Armenian and Latin letters in one line"
+    }
+  }
+}

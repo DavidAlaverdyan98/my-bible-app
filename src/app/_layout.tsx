@@ -3,6 +3,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+// Initialises translations before the first render (side-effect import).
+import '@/i18n';
+
 import { useAppFonts } from '@/ui/fonts';
 import { ThemeProvider, useTheme } from '@/ui/theme';
 import { navigationTheme } from '@/ui/theme/navigationTheme';
