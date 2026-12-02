@@ -32,8 +32,28 @@ module.exports = defineConfig([
     rules: reactHooksAsErrors,
   },
   {
-    files: ['src/domain/**/*.ts'],
-    ignores: ['src/domain/**/*.test.ts'],
+    // AGENTS.md non-negotiable 3: time and randomness are injected, never read inside src/domain.
+    files: ['src/domain/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        { object: 'Date', property: 'now', message: 'Inject the current time (AGENTS.md #3).' },
+        { object: 'Math', property: 'random', message: 'Inject randomness (AGENTS.md #3).' },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message: 'new Date() reads the clock: inject the current time (AGENTS.md #3).',
+        },
+      ],
+      // D23: sibling imports carry an explicit .ts extension so the Deno copy resolves them.
+      'import/extensions': ['error', 'always', { ignorePackages: true }],
+    },
+  },
+  {
+    files: ['src/domain/**/*.{ts,tsx}'],
+    ignores: ['src/domain/**/*.test.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -66,7 +86,7 @@ module.exports = defineConfig([
   },
   {
     // Domain tests are not copied to the server, so test libraries (fast-check) are allowed.
-    files: ['src/domain/**/*.test.ts'],
+    files: ['src/domain/**/*.test.{ts,tsx}'],
     rules: {
       'no-restricted-imports': ['error', { patterns: frameworkImports }],
     },
