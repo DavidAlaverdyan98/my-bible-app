@@ -1,0 +1,7 @@
+# Keep LF line endings in the repo so scripts, hooks and Edge Functions behave the same on Windows and in CI.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.otf binary
+*.keystore binary

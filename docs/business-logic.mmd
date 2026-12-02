@@ -1,0 +1,77 @@
+flowchart TD
+A["Open app"] --> B{"First time?"}
+B -- Yes --> C["Choose app language: Armenian or English"]
+C --> D["Pick first course"]
+D --> DG["Set daily goal: 5, 10, 15 or 20 minutes"]
+DG --> FL["First lesson, no account yet"]
+FL --> SU["Sign up with Apple or Google, give consent"]
+SU --> UP["Upload first lesson's progress"]
+UP --> H["Home screen"]
+B -- No --> H
+H --> SOC{"Friends or challenges?"}
+SOC -- Add friend --> FR["Invite link or exact username"]
+FR --> AC{"Both accepted?"}
+AC -- Yes --> FD["Friends see each other's streak and courses"]
+AC -- No --> H
+FD --> H
+SOC -- Challenge --> CHG["Start or join a 7-day group goal"]
+CHG --> H
+H --> AD{"Add course?"}
+AD -- Yes --> CL["Course catalog, all courses open"]
+CL --> CH{"Already added?"}
+CH -- Yes --> RES["Go to saved progress"]
+CH -- No --> NEW["Add course at lesson 1"]
+NEW --> SPLIT["Re-split daily goal across active courses"]
+RES --> H
+SPLIT --> H
+H --> E{"Daily goal met?"}
+E -- Yes --> G["Show streak, offer more"]
+G --> G2{"Do more?"}
+G2 -- Yes --> SEL
+G2 -- No --> END["Close app"]
+E -- No --> SEL["Pick a course: app suggests least progress today"]
+SEL --> K{"Lesson or Practice?"}
+K -- Practice --> P["Items due today, weakest first"]
+P --> M
+K -- Lesson --> F["Next lesson in course"]
+F --> W{"Lesson downloaded?"}
+W -- No --> Y["Download pack when online"]
+W -- Yes --> L["Passage named in words + Read the passage button"]
+L --> M["Exercises"]
+M --> N{"Correct?"}
+N -- Yes --> Q["Next exercise"]
+N -- No --> O["Explain, repeat at end, add to review queue"]
+O --> Q
+Q --> R{"More exercises?"}
+R -- Yes --> M
+R -- No --> S["Session complete: preview minutes and streak"]
+S --> T{"Last lesson of the level?"}
+T -- No --> U["Unlock next lesson"]
+T -- Yes --> V{"More levels?"}
+V -- Yes --> VU["Unlock next level, celebrate"]
+V -- No --> VC["Course complete, certificate"]
+U --> H
+VU --> H
+VC --> H
+S --> OB["Result saved in the outbox"]
+OB --> ON{"Online?"}
+ON -- No --> LATER["Retry when online, accepted up to 48 hours"]
+LATER --> ON
+ON -- Yes --> SRV{"Server checks pass?"}
+SRV -- Yes --> ST["Official daily total, streak and challenge points updated"]
+SRV -- No --> FLAG["Progress kept, no streak or challenge points, flagged"]
+ST --> H
+FLAG --> H
+subgraph SR["End of each day, on the server"]
+S1{"Goal met today?"} -- Yes --> S2["Streak +1, grace day every 7 days, max 2"]
+S1 -- No --> S3{"Grace day left?"}
+S3 -- Yes --> S4["Use grace day, keep streak"]
+S3 -- No --> S5["Streak back to 0"]
+end
+subgraph RM["Reminders on the phone"]
+RM1{"Goal not met by 19:00?"} -- Yes --> RM2["One local reminder"]
+RM1 -- No --> RM3["No reminder"]
+end
+subgraph CN["Challenge notifications"]
+CN1{"Friend joined or group goal reached?"} -- Yes --> CN2["One push notification, can be muted"]
+end
