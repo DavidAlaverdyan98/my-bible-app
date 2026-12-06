@@ -1,6 +1,6 @@
 # Auto run 2 log
 
-NEXT ACTION: P3.3 merge (squash)
+NEXT ACTION: P3.5 plan
 
 ## Checklist
 
@@ -20,15 +20,15 @@ NEXT ACTION: P3.3 merge (squash)
   - [x] P3.1 merge (squash)
   - [x] P3.1 report
 - [x] 2. P3.2 time foundation: skipped, already merged in run 1 (963e5d1)
-- [ ] 3. P3.3 lesson session state machine (`feat/lesson-session`)
+- [x] 3. P3.3 lesson session state machine (`feat/lesson-session`)
   - [x] P3.3 plan
   - [x] P3.3 implement: grading (tests first)
   - [x] P3.3 implement: lessonSession (tests first) + sync:domain
   - [x] P3.3 verify
   - [x] P3.3 review (spec-reviewer)
   - [x] P3.3 fix
-  - [ ] P3.3 merge (squash)
-  - [ ] P3.3 report
+  - [x] P3.3 merge (squash)
+  - [x] P3.3 report
 - [ ] 4. P3.5 multiple-choice and true/false components (`feat/exercises-basic`)
   - [ ] P3.5 plan
   - [ ] P3.5 implement: option list + MultipleChoice + TrueFalse
@@ -187,6 +187,18 @@ Spec-reviewer: no blockers. Fixed:
 - properties added: wrong IDs ⊆ the lesson's IDs; mistakes = wrong answers given (exactly)
 
 Open: when to show the right answer (see Questions for David).
+
+### P3.3 report (merged to main as 56dd8ec)
+
+Files: `src/domain/grading.ts`, `src/domain/lessonSession.ts` (+ generated server copies in
+`supabase/functions/_shared/domain/`), their tests, and `src/content/sessionFit.test.ts` (a
+typecheck guard: a content Lesson can start a session as is).
+
+Tests added: 33 (grading 10, session 22, fit 1), including fast-check properties: every answer
+sequence ends within 3 × exercises steps; mistakes = wrong answers given; wrong IDs are unique and
+belong to the lesson; exerciseCount = distinct exercises; deterministic. Domain coverage 100 %.
+
+Phone check: nothing on screen yet (the lesson player, P3.7, will use it).
 
 ## RULES
 
