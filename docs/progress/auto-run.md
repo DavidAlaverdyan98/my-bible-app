@@ -1,0 +1,162 @@
+# Auto run 2 log
+
+NEXT ACTION: P3.1 implement: schema
+
+## Checklist
+
+- [x] SETUP: main clean, tag `before-auto-run-2`, this log committed
+  - Main had uncommitted work (D28, D29, indigo palette, warm/cool toggle). It typechecked and its
+    tests passed, so it was committed as is (62240f0) before the tag. Run 1's log was renamed to
+    `docs/progress/2026-12-auto-run-1.md`, the file the RULES below come from.
+- [ ] 1. P3.1 content schema, validator, loader (`feat/content-schema`)
+  - [x] P3.1 plan
+  - [ ] P3.1 implement: schema
+  - [ ] P3.1 implement: content rules + validator script
+  - [ ] P3.1 implement: rule tests (fake fixtures)
+  - [ ] P3.1 implement: bundle index generator + loader
+  - [ ] P3.1 verify
+  - [ ] P3.1 review (spec-reviewer)
+  - [ ] P3.1 fix
+  - [ ] P3.1 merge (squash)
+  - [ ] P3.1 report
+- [x] 2. P3.2 time foundation: skipped, already merged in run 1 (963e5d1)
+- [ ] 3. P3.3 lesson session state machine (`feat/lesson-session`)
+  - [ ] P3.3 plan
+  - [ ] P3.3 implement: grading (tests first)
+  - [ ] P3.3 implement: lessonSession (tests first) + sync:domain
+  - [ ] P3.3 verify
+  - [ ] P3.3 review (spec-reviewer)
+  - [ ] P3.3 fix
+  - [ ] P3.3 merge (squash)
+  - [ ] P3.3 report
+- [ ] 4. P3.5 multiple-choice and true/false components (`feat/exercises-basic`)
+  - [ ] P3.5 plan
+  - [ ] P3.5 implement: option list + MultipleChoice + TrueFalse
+  - [ ] P3.5 implement: FeedbackSheet
+  - [ ] P3.5 implement: translations + tests
+  - [ ] P3.5 implement: kitchen sink
+  - [ ] P3.5 verify
+  - [ ] P3.5 review (spec-reviewer)
+  - [ ] P3.5 fix
+  - [ ] P3.5 merge (squash)
+  - [ ] P3.5 report
+- [ ] END: summary at top, NEXT ACTION: done
+- Not in this run (David reviews the plans himself): P3.4, P3.6.
+
+## Choices for David to confirm
+
+- **Setup:** your uncommitted D28/D29 palette work on main is now commit 62240f0, before the tag, so
+  rolling back this run keeps it. To turn it back into uncommitted changes:
+  `git reset --soft 75bcbe6` (only after rolling back this run).
+
+## Questions for David
+
+- **P3.1 real lessons:** not run on real lessons, because none exist yet. When your 5 lessons and
+  `course.json` are in `content/`, run `npm run bundle:content` and `npm run validate:content`.
+
+## Plans and reports
+
+### P3.1 plan (content schema, validator, loader)
+
+Restated: the lesson contract from docs/lesson-format.md as Zod schemas, a validator that enforces
+every (rule) and the six content rules, and a loader for bundled level-1 content filtered by
+channel. Touches R14 (no verse numbers), R15 (five types), R22 (level 1 bundled), R23 + D27
+(channel), D17 (permanent IDs, same ID per language).
+
+Files
+- `src/content/schema.ts`: `courseSchema`, `lessonSchema`, five exercise schemas in a
+  discriminated union on `type`; strict objects (a typo'd key is an error); exported inferred types.
+  Field checks that need only one object live here (ranges, unique options, answer in range,
+  exactly one `___`, exercise IDs `<lessonId>-e<n>`, approved needs reviewer + approvedAt, USFM code).
+- `src/content/rules.ts`: pure checks with no file access: user-visible strings (verse pattern,
+  quotations > 12 words error / shorter warning, other app names, trimmed / no double spaces),
+  passageLabel digits, summary 2–3 sentences, path checks (course/lang/level/file name match the
+  folder), positions contiguous per level, IDs unique, hy/en parity. `validateContent(files)` →
+  `Issue[]` ({ path, field, message, severity }).
+- `scripts/validate-content.ts`: walks `content/`, reads JSON, calls `validateContent`, prints
+  `path › field: message`, exit 1 on any error.
+- `scripts/bundle-level-one.ts` + `npm run bundle:content`: writes
+  `src/content/generated/bundled.ts` (static imports of every course.json and level-1 lesson).
+  A Jest test fails if the committed file is out of date (like check:domain).
+- `src/content/loader.ts`: `loadCourse(bundle, courseId, lang, channel)` → `Result` with the course
+  and sorted lessons, each with `isDraft`; production keeps approved only. `loadBundledCourse`
+  wraps it with the generated bundle and `env.contentChannel`.
+- Why a generated index: Metro (the bundler) only packs files named by a literal `require`/`import`
+  it can see when building; `require(somePath)` built at runtime fails. So a script writes the list.
+
+Tests (`src/content/*.test.ts`, fake text only): valid lesson + course pass; "1:5" and "1։5" in a
+prompt fail; 13-word quotation fails, 12-word warns; digits in passageLabel; approved without
+reviewer; duplicate exercise IDs; hy/en mismatch (IDs and types); wrong folder (course, lang,
+level, file name); positions with a gap; unknown key; each exercise type's own rules; summary
+sentence count; loader channel filtering, sorting, unknown course, invalid file.
+
+## RULES
+
+Run 2 message:
+
+```text
+Start auto run 2. Follow the RULES section of docs/progress/2026-12-auto-run-1.md exactly
+(checkpoints, wip commits, save tokens, safety, choices/questions sections, summary at the end),
+with a new log file docs/progress/auto-run.md, a new tag `before-auto-run-2`, and this ORDER:
+
+1. P3.1 from @prompts/03-prototype.md: content schema, validator, loader. Use only obviously fake
+   test fixtures; I haven't written real lessons yet, so skip "run it on my real lessons" and note it.
+2. P3.2 time foundation (skip if already done).
+3. P3.3 lesson session state machine.
+4. P3.5 multiple-choice and true/false components (add them to the kitchen sink; I'll check them on
+   my phone later).
+Do NOT start P3.4 or P3.6: I want to review those plans myself.
+```
+
+Run 1 RULES (copied; the ORDER there is replaced by the one above, the tag is `before-auto-run-2`):
+
+```text
+I'm away for a few hours and nobody will answer questions. Your session may stop at any moment
+(usage limit or context), so work in small, resumable checkpoints.
+
+SETUP (once)
+- Start on main with a clean working tree. Create the tag `before-auto-run`.
+- Create docs/progress/auto-run.md with: (1) this whole message copied under "RULES", (2) a
+  checklist of every step and sub-step below, (3) a line "NEXT ACTION: …".
+  Commit it on main: "chore: start auto run log".
+
+CHECKPOINTS (most important)
+- Before each sub-step, update NEXT ACTION. After it, tick it off in the checklist.
+- After every sub-step that changes files, commit on the step's branch: "wip(P1.x): <sub-step>",
+  even if tests aren't green yet. Nothing may exist only in your memory.
+- When a step is finished and green: on main run `git merge --squash <branch>`, commit with the
+  prompt's suggested message, delete the branch.
+- After any pause or context compaction, don't trust memory: re-read auto-run.md, git status, git log.
+
+SAVE TOKENS
+- Read only the files you need; don't re-read files you just wrote.
+- While working, run only the relevant tests; run the full `npm run verify` once per step, at the end.
+  Keep command output short.
+- Use the Expo MCP/skills for exact API questions instead of web searches.
+- One spec-reviewer subagent review per step, at the end.
+
+SAFETY
+- Never push, never touch Supabase/EAS or any cloud service, never edit .claude/settings*.json or
+  .env.local. Never weaken, skip or delete tests, no @ts-ignore, no eslint-disable, no lower thresholds.
+
+ORDER (each step on its own branch, created from local main)
+1. P1.3 from @prompts/01-setup.md (skip if the repo shows it's already done)
+2. P1.4 design system
+3. P1.5 translations
+4. Stretch, only if 1–3 are merged: P3.2 time foundation from @prompts/03-prototype.md
+Routes live in src/app/. Everything must work on Windows and Linux CI.
+
+SUB-STEPS FOR EACH STEP: plan → implement → verify → review → fix → merge → report
+- plan: write it into auto-run.md instead of waiting for my approval.
+- Choices the prompt asks me to make (palette, fonts, …): pick your recommendation, list it with the
+  alternatives under "Choices for David to confirm", continue.
+- Where AGENTS.md says stop and ask: write it under "Questions for David", skip only that part, continue.
+- Stuck (same failure 3 times): write what you tried, leave the branch unmerged, move on to the next
+  step that doesn't depend on it.
+- report: files changed, tests added, what I should check on my phone.
+
+AT THE END
+Write a summary at the top of auto-run.md: done / partial / skipped, questions and choices for me,
+exact phone checks, how to push (git push) or roll back (git reset --hard before-auto-run).
+Set NEXT ACTION: done. Stop.
+```
