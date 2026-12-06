@@ -26,6 +26,8 @@
     "kitchenSink": {
       "title": "TODO-HY Kitchen sink",
       "switchLanguage": "TODO-HY Switch language",
+      "showCoolBackgrounds": "TODO-HY Show cool backgrounds",
+      "showWarmBackgrounds": "TODO-HY Show warm backgrounds",
       "fontNote": "TODO-HY To test the largest text: Android: Settings › Display › Font size. iPhone: Settings › Accessibility › Display & Text Size › Larger Text. Then come back here.",
       "lightTheme": "TODO-HY Light theme",
       "darkTheme": "TODO-HY Dark theme",

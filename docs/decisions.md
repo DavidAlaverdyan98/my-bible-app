@@ -176,3 +176,22 @@ moves on (never an endless loop). `mistakes` = total wrong answers; `exerciseCou
   never a silent fallback.
 - Developers set `development` in `.env.local` so drafts show. EAS build profiles set it explicitly
   per build (P4.1): `preview` → `preview`, `production` → `production`.
+
+**D28 — One font family for all text** · `CONFIRMED` · 2026-12-06, raised in P1.4
+All UI text uses Noto Sans Armenian, weights 400, 600 and 700, loaded with expo-font. Its file also
+has Latin letters, digits and « » – — …, so text mixing Armenian and Latin stays in one font and
+never switches fonts partway through a line. Don't add a separate Latin font.
+When the Russian UI is added: check whether Noto Sans Armenian covers Cyrillic. If not, add Noto Sans
+for Cyrillic text at that point.
+
+**D29 — Colour palette: muted indigo accent** · `CONFIRMED` · 2026-12-06, raised in P1.4
+- Accent = muted indigo: deep `#3F4A8A` in light mode, softer and lighter `#A9B2E6` in dark mode
+  (text on the accent: `#FFFFFF` / `#14162A`). The focus ring uses the accent too.
+- Why: calm and quiet, and its hue is far from the error red, success green and warning amber, so
+  selected, focused and link states never look like a status. Teal was the run's first pick;
+  terracotta was rejected because it sits too close to the error red.
+- Backgrounds: warm neutrals (`#FAF7F2` / `#161412`) for now. A cooler neutral variant exists
+  only to compare on the phone (temporary toggle on the kitchen-sink screen); the variant that is not
+  picked will be removed.
+- `src/ui/tokens.ts` is the only place to change colours. `tokens.test.ts` keeps every
+  text/background pair ≥ 4.5:1 in both themes, and the accent/focus hue ≥ 60° from every status colour.

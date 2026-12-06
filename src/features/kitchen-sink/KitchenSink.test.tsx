@@ -44,6 +44,19 @@ describe('kitchen sink (P1.4, P1.5)', () => {
     for (const sample of typographySamples) expect(screen.getAllByText(sample)).toHaveLength(2);
   });
 
+  it('D29 (temporary): the background toggle switches between warm and cool and back', async () => {
+    await renderSink();
+    await fireEvent.press(
+      screen.getByRole('button', { name: en.dev.kitchenSink.showCoolBackgrounds }),
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: en.dev.kitchenSink.showWarmBackgrounds }),
+    );
+    expect(
+      screen.getByRole('button', { name: en.dev.kitchenSink.showCoolBackgrounds }),
+    ).toBeOnTheScreen();
+  });
+
   it('switching language changes every translated string', async () => {
     await renderSink();
     await fireEvent.press(screen.getByRole('button', { name: en.dev.kitchenSink.switchLanguage }));

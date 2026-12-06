@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { currentLanguage, setLanguage } from '@/i18n';
-import { Button, Card, Screen, Text } from '@/ui';
+import { Button, Card, Screen, Text, type tokens } from '@/ui';
 
 import { SampleInput } from './SampleInput';
 import { Showcase } from './Showcase';
@@ -14,6 +15,9 @@ export function KitchenSink() {
   const toggleLanguage = () => {
     void setLanguage(currentLanguage() === 'en' ? 'hy' : 'en');
   };
+  // TEMPORARY (D29): compare warm and cool backgrounds; remove once David picks one.
+  const [neutral, setNeutral] = useState<tokens.NeutralVariant>('warm');
+  const toggleNeutral = () => setNeutral((v) => (v === 'warm' ? 'cool' : 'warm'));
   return (
     <Screen>
       <Text variant="display">{t('dev.kitchenSink.title')}</Text>
@@ -22,13 +26,22 @@ export function KitchenSink() {
         variant="secondary"
         onPress={toggleLanguage}
       />
+      <Button
+        label={
+          neutral === 'warm'
+            ? t('dev.kitchenSink.showCoolBackgrounds')
+            : t('dev.kitchenSink.showWarmBackgrounds')
+        }
+        variant="secondary"
+        onPress={toggleNeutral}
+      />
       <Card>
         <Text variant="caption" tone="secondary">
           {t('dev.kitchenSink.fontNote')}
         </Text>
       </Card>
-      <Showcase scheme="light" />
-      <Showcase scheme="dark" />
+      <Showcase scheme="light" neutral={neutral} />
+      <Showcase scheme="dark" neutral={neutral} />
       {/* Last on the page, so the keyboard would cover it if Screen didn't avoid it. */}
       <SampleInput placeholder={t('dev.kitchenSink.inputPlaceholder')} />
     </Screen>

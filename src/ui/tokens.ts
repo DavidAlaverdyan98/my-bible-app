@@ -1,5 +1,5 @@
 // Design tokens: the only source of colours, spacing, radii, type and motion (AGENTS.md code standards).
-// Calm and warm: warm neutrals, one accent (teal) used sparingly. Every text colour is checked
+// Calm and warm: warm neutrals, one accent (muted indigo) used sparingly. Every text colour is checked
 // against every background it can sit on in tokens.test.ts (≥ 4.5:1, WCAG AA).
 
 export type ColorScheme = 'light' | 'dark';
@@ -26,36 +26,90 @@ export type Palette = Readonly<{
   focus: string;
 }>;
 
-export const palettes: Readonly<Record<ColorScheme, Palette>> = Object.freeze({
-  light: Object.freeze({
-    background: '#FAF7F2',
-    surface: '#FFFFFF',
-    surfaceAlt: '#F1ECE3',
-    textPrimary: '#1F1B16',
-    textSecondary: '#5C544A',
-    accent: '#1A6670',
+/** Background family. `warm` is the default; `cool` exists only to compare on the phone (D29). */
+export type NeutralVariant = 'warm' | 'cool';
+export const neutralVariants: readonly NeutralVariant[] = ['warm', 'cool'];
+
+type NeutralRole =
+  'background' | 'surface' | 'surfaceAlt' | 'textPrimary' | 'textSecondary' | 'border';
+
+// Accent (D29: muted indigo; deep in light, softer in dark) and status colours: same for every neutral.
+const accentAndStatus: Readonly<Record<ColorScheme, Omit<Palette, NeutralRole>>> = {
+  light: {
+    accent: '#3F4A8A',
     onAccent: '#FFFFFF',
+    focus: '#3F4A8A',
     success: '#2D6A31',
     error: '#A8261E',
     warning: '#7A5200',
-    border: '#D6CEC2',
-    focus: '#1A6670',
-  }),
-  dark: Object.freeze({
-    background: '#161412',
-    surface: '#211E1B',
-    surfaceAlt: '#2B2723',
-    textPrimary: '#F2EDE6',
-    textSecondary: '#C2B9AD',
-    accent: '#7FC6CF',
-    onAccent: '#0E1A1C',
+  },
+  dark: {
+    accent: '#A9B2E6',
+    onAccent: '#14162A',
+    focus: '#A9B2E6',
     success: '#8DCB8F',
     error: '#F2A9A3',
     warning: '#E6BE6A',
-    border: '#423C35',
-    focus: '#7FC6CF',
-  }),
-});
+  },
+};
+
+const neutrals: Readonly<Record<NeutralVariant, Record<ColorScheme, Pick<Palette, NeutralRole>>>> =
+  {
+    warm: {
+      light: {
+        background: '#FAF7F2',
+        surface: '#FFFFFF',
+        surfaceAlt: '#F1ECE3',
+        textPrimary: '#1F1B16',
+        textSecondary: '#5C544A',
+        border: '#D6CEC2',
+      },
+      dark: {
+        background: '#161412',
+        surface: '#211E1B',
+        surfaceAlt: '#2B2723',
+        textPrimary: '#F2EDE6',
+        textSecondary: '#C2B9AD',
+        border: '#423C35',
+      },
+    },
+    cool: {
+      light: {
+        background: '#F6F7F9',
+        surface: '#FFFFFF',
+        surfaceAlt: '#ECEEF2',
+        textPrimary: '#1A1C21',
+        textSecondary: '#535863',
+        border: '#CDD1D8',
+      },
+      dark: {
+        background: '#131416',
+        surface: '#1D1F22',
+        surfaceAlt: '#26292D',
+        textPrimary: '#ECEEF1',
+        textSecondary: '#B7BCC4',
+        border: '#3A3E44',
+      },
+    },
+  };
+
+const buildPalettes = (variant: NeutralVariant): Readonly<Record<ColorScheme, Palette>> =>
+  Object.freeze({
+    light: Object.freeze({ ...neutrals[variant].light, ...accentAndStatus.light }),
+    dark: Object.freeze({ ...neutrals[variant].dark, ...accentAndStatus.dark }),
+  });
+
+/** Every palette, by neutral variant and scheme (the contrast tests check all of them). */
+export const palettesByNeutral: Readonly<
+  Record<NeutralVariant, Readonly<Record<ColorScheme, Palette>>>
+> = Object.freeze({ warm: buildPalettes('warm'), cool: buildPalettes('cool') });
+
+/** The app's palettes (warm neutrals). */
+export const palettes = palettesByNeutral.warm;
+
+/** Roles that mark selected, focused and link states; they must never look like a status colour. */
+export const interactiveRoles = ['accent', 'focus'] as const;
+export const statusRoles = ['success', 'error', 'warning'] as const;
 
 /** Colours that are used for text, and the backgrounds each may appear on. */
 export const textColorRoles = [

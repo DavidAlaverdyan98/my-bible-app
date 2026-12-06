@@ -13,7 +13,7 @@ and challenge points (R29). Changing the phone's clock or data can't fake progre
 | Phone data | `expo-sqlite` + Zustand | SQLite = cache + outbox (source of truth on the phone). Zustand = UI state only. |
 | Validation | Zod | Lesson JSON, Edge Function inputs, sync responses. |
 | i18n | i18next + react-i18next + expo-localization | `hy` (Eastern Armenian) and `en` from day one; `ru` later. |
-| Fonts | Noto Sans Armenian + a Latin pairing via expo-font | Check Armenian glyphs on a cheap Android phone early. |
+| Fonts | Noto Sans Armenian for all text (it includes Latin), weights 400/600/700, via expo-font (see D28) | Check Armenian glyphs on a cheap Android phone early. |
 | Animation | react-native-reanimated, expo-haptics | Respect reduced motion. |
 | Auth | Supabase Auth: Sign in with Apple (expo-apple-authentication) + Google (native ID token) → `signInWithIdToken` | Requires development builds, not Expo Go. |
 | Server data | Supabase Postgres + row-level security | snake_case in SQL, camelCase in TS; generated types. |

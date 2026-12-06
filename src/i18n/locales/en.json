@@ -26,6 +26,8 @@
     "kitchenSink": {
       "title": "Kitchen sink",
       "switchLanguage": "Switch language",
+      "showCoolBackgrounds": "Show cool backgrounds",
+      "showWarmBackgrounds": "Show warm backgrounds",
       "fontNote": "To test the largest text: Android: Settings › Display › Font size. iPhone: Settings › Accessibility › Display & Text Size › Larger Text. Then come back here.",
       "lightTheme": "Light theme",
       "darkTheme": "Dark theme",

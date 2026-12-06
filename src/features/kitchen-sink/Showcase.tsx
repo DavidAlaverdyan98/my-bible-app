@@ -66,12 +66,18 @@ function Components({ heading }: { heading: string }) {
 }
 
 /** Every src/ui component in one forced theme. */
-export function Showcase({ scheme }: { scheme: tokens.ColorScheme }) {
+export function Showcase({
+  scheme,
+  neutral,
+}: {
+  scheme: tokens.ColorScheme;
+  neutral: tokens.NeutralVariant;
+}) {
   const { t } = useTranslation();
   const heading =
     scheme === 'light' ? t('dev.kitchenSink.lightTheme') : t('dev.kitchenSink.darkTheme');
   return (
-    <ThemeProvider scheme={scheme}>
+    <ThemeProvider scheme={scheme} neutral={neutral}>
       <Components heading={heading} />
     </ThemeProvider>
   );
