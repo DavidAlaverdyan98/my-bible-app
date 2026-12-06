@@ -1,6 +1,6 @@
 # Auto run 2 log
 
-NEXT ACTION: P3.3 plan
+NEXT ACTION: P3.3 merge (squash)
 
 ## Checklist
 
@@ -21,12 +21,12 @@ NEXT ACTION: P3.3 plan
   - [x] P3.1 report
 - [x] 2. P3.2 time foundation: skipped, already merged in run 1 (963e5d1)
 - [ ] 3. P3.3 lesson session state machine (`feat/lesson-session`)
-  - [ ] P3.3 plan
-  - [ ] P3.3 implement: grading (tests first)
-  - [ ] P3.3 implement: lessonSession (tests first) + sync:domain
-  - [ ] P3.3 verify
-  - [ ] P3.3 review (spec-reviewer)
-  - [ ] P3.3 fix
+  - [x] P3.3 plan
+  - [x] P3.3 implement: grading (tests first)
+  - [x] P3.3 implement: lessonSession (tests first) + sync:domain
+  - [x] P3.3 verify
+  - [x] P3.3 review (spec-reviewer)
+  - [x] P3.3 fix
   - [ ] P3.3 merge (squash)
   - [ ] P3.3 report
 - [ ] 4. P3.5 multiple-choice and true/false components (`feat/exercises-basic`)
@@ -60,6 +60,13 @@ NEXT ACTION: P3.3 plan
   production builds. I suggest (b) at P4.1, plus (a) until then. Not changed, because it changes a rule's reading.
 - **P3.1 Armenian colon:** in hy summaries, `:` followed by a space counts as a sentence end (people often
   type `:` for `։`). So a mid-sentence colon in an hy summary changes the count. Fine for you?
+- **P3.3/P3.5 when to show the right answer (D26 vs the P3.5 prompt, needs a D26 note):** P3.5 says a
+  wrong answer highlights the right answer; D26 says the answer is shown "after that second repeat".
+  If the answer is shown on the first wrong try, the repeat at the end only tests memory. The domain
+  reports both facts (`willRepeat`, `revealAnswer`). I built P3.5 so the right answer is passed in
+  only when the player chooses to show it. My suggestion for P3.7: show it only when `revealAnswer`
+  is true; otherwise show the explanation plus "This one comes back at the end of the lesson". Please
+  confirm, and I'll add the note to D26.
 
 ## Plans and reports
 
@@ -134,6 +141,52 @@ then `npm run bundle:content` and `npm run validate:content`. Commit the regener
 `src/content/generated/bundled.ts` with the lessons.
 
 Phone check: nothing on screen uses this yet (the lesson player is P3.7).
+
+### P3.3 plan (lesson session state machine)
+
+Restated: a pure state machine for one run through a lesson in `src/domain`: answer, feedback,
+wrong answers repeated at the end (max two repeats, then reveal and move on), progress, and the
+LessonResult the outbox will carry. Touches R8 (minutes = estMinutes), R15 (five types), R16 + D26
+(repeats), D10 (exerciseCount = distinct), D13 (clientResultId injected).
+
+Design (no React, no Date.now, no randomness; IDs and times are parameters)
+- `src/domain/grading.ts`: its own structural exercise types (domain can't import src/content, D23;
+  the content `Lesson` type fits them as is). `ExerciseResponse` per type: `{ type: 'multiple_choice', index }`,
+  `{ type: 'true_false', value }`, `{ type: 'match_pairs', pairs: [{ left, right }] }`,
+  `{ type: 'order_events', order: string[] }`, `{ type: 'fill_gap', index }`.
+  `grade(exercise, response)`: equality; match_pairs = every pair right (no extras, no repeats);
+  order_events = exact order; a response of another type is wrong.
+- `src/domain/lessonSession.ts`: state = lesson info, a queue of `{ exerciseId, attempt }`, a cursor,
+  phase `answering | feedback | done`, mistakes, first-time-wrong IDs.
+  - `startSession(lesson, startedAtIso)`
+  - `answer(state, exerciseId, response)` → `Result<state, SessionError>` with feedback
+    `{ exerciseId, correct, explain, willRepeat, revealAnswer }`. Wrong on attempt 0 or 1 → a repeat is
+    appended (`willRepeat`); wrong on attempt 2 → `revealAnswer: true`, no more repeats (D26).
+    Errors (typed): `finished`, `awaiting_next`, `not_current`.
+  - `next(state)`: from feedback to the next queue item, or `done`. Error `no_feedback`.
+  - `currentExercise(state)`, `progress(state)` → `{ done, total, fraction }` (total = queue length,
+    so repeats extend it).
+  - `finish(state, finishedAtIso, clientResultId)` → `Result<LessonResult, 'not_finished'>`.
+- The repeat limit comes from `domainConfig.maxRepeatsPerWrongExercise` (already there).
+
+Tests (named after rules): grading per type, right and wrong (match_pairs: one swapped pair, a missing
+pair, a duplicated pair; order_events: one swap); session: all correct; one wrong comes back at the
+end; wrong twice → second repeat; wrong three times → reveal and no more; progress grows with repeats;
+errors for out-of-turn calls; LessonResult fields. fast-check: any answer sequence terminates within
+3 × exercises steps; mistakes ≥ wrongExerciseIds.length; exerciseCount = exercises.length;
+wrongExerciseIds unique. Then `npm run sync:domain`.
+
+### P3.3 review outcome
+
+Spec-reviewer: no blockers. Fixed:
+- `estMinutes` comment: preview only; the server uses its own catalog value (D7)
+- `answer()` takes the repeat limit as a parameter (default from config.ts), so config is no hidden
+  input; a test with a limit of 1
+- `exerciseCount` counts distinct IDs (test with a duplicated exercise)
+- every test name carries a rule ID; the R15 session test now also answers a fill_gap
+- properties added: wrong IDs ⊆ the lesson's IDs; mistakes = wrong answers given (exactly)
+
+Open: when to show the right answer (see Questions for David).
 
 ## RULES
 
