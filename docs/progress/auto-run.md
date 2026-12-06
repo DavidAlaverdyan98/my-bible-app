@@ -45,7 +45,7 @@ Run 1's open questions are still open (see 2026-12-auto-run-1.md), except D28/D2
    nothing is cut off.
 7. The ✓ drawn in the sheet looks crisp on the cheap Android phone.
 
-**Push** (8 commits ahead of origin/main): `git push origin main`
+**Push** (everything since origin/main: `git log origin/main..main`): `git push origin main`
 **Roll back this run:** `git reset --hard before-auto-run-2` (keeps your D28/D29 commit, removes
 this log and every merged step; `git tag -d before-auto-run-2` afterwards if you like). To undo
 only the last steps: `git reset --hard 62fcf41` (drops P3.5), `2669ece` (drops P3.3 and later).
