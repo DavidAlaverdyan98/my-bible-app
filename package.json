@@ -39,6 +39,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
+    "cross-env": "^10.1.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "^10.1.9",
@@ -67,7 +68,7 @@
     "validate:content": "tsx scripts/validate-content.ts",
     "sync:domain": "tsx scripts/sync-domain.ts",
     "check:domain": "tsx scripts/check-domain.ts",
-    "verify": "npm run typecheck && npm run lint && npm run test && npm run validate:content && npm run check:domain",
+    "verify": "npm run typecheck && npm run lint && npm run test && cross-env EXPO_PUBLIC_CONTENT_CHANNEL=development npm run validate:content && npm run check:domain",
     "prepare": "simple-git-hooks",
     "i18n:todo": "tsx scripts/i18n-todo.ts",
     "bundle:content": "tsx scripts/bundle-level-one.ts"

@@ -195,3 +195,14 @@ for Cyrillic text at that point.
   picked will be removed.
 - `src/ui/tokens.ts` is the only place to change colours. `tokens.test.ts` keeps every
   text/background pair ≥ 4.5:1 in both themes, and the accent/focus hue ≥ 60° from every status colour.
+
+**D30 — No TODO-HY placeholder in a production build** · `CONFIRMED` · 2026-12-06, raised in content/simple-bible-l1-drafts
+- `npm run validate:content` fails on any string containing `TODO-HY` in `content/` or
+  `src/i18n/locales/` when the content channel is `production`. Other channels allow placeholders.
+- The channel comes from `EXPO_PUBLIC_CONTENT_CHANNEL` via `src/config/env.ts`; unset means
+  `production` (same fail-safe as D27), so forgetting the variable fails the check, never skips it.
+- `npm run verify` (and so CI) runs the validator with `development` through `cross-env`, because
+  placeholders are normal while translations are pending. `npm run i18n:todo` lists the UI ones.
+- TODO(P4.1): run `validate:content` with the build's channel in the EAS production build, so the
+  check gates store builds and not only local runs.
+- Logic: `src/content/placeholders.ts`, tests in `placeholders.test.ts`.

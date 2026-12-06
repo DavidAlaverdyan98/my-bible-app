@@ -72,6 +72,9 @@ Every exercise has `id` (`<lessonId>-e<n>`, permanent, see D17), `type`, `explai
 4. Every user-visible string is non-empty, trimmed, and has no double spaces.
 5. `hy` and `en` versions of a lesson have the same exercise IDs and types in the same order.
 6. Store builds include only `approved` lessons (R23).
+7. **No `TODO-HY` placeholder on the production channel (D30).** With `EXPO_PUBLIC_CONTENT_CHANNEL`
+   unset or `production`, any `TODO-HY` string in `content/` or `src/i18n/locales/` is an error.
+   `npm run verify` runs the validator as `development`.
 
 ## Writing quality (for humans and AI drafts)
 
