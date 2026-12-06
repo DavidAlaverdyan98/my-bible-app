@@ -1,6 +1,54 @@
 # Auto run 2 log
 
-NEXT ACTION: P3.5 merge (squash)
+NEXT ACTION: done
+
+## Summary
+
+**Result: everything in the ORDER is done and merged on local `main`; nothing was pushed.**
+`npm run verify` on main is green: 21 suites, 432 tests, domain coverage 100 %, check:domain OK.
+
+| Step | Status | Commit on main |
+|---|---|---|
+| setup: your uncommitted D28/D29 work | committed as is, before the tag | 62240f0 |
+| 1. P3.1 content schema, validator, loader | done (not run on real lessons: none yet) | 38195c5 |
+| 2. P3.2 time foundation | skipped: done in run 1 | 963e5d1 |
+| 3. P3.3 lesson session state machine | done | 56dd8ec |
+| 4. P3.5 multiple choice, true/false, feedback sheet | done, in the kitchen sink | d36cd20 |
+
+P3.4 and P3.6 were not started, as you asked. Each step had one spec-reviewer review. P3.1 had one
+blocker (course.json text wasn't checked), fixed before merging. All other findings are fixed or
+listed below.
+
+**For you to decide** (details in the sections below):
+1. When to show the right answer: D26 says after the second repeat, the P3.5 prompt says on every
+   wrong answer. Suggestion: only when `revealAnswer`; otherwise "comes back at the end". Then a D26 note.
+2. Drafts inside store builds (rule 6): leave them out at build time in P4.1 (suggested), or a D entry
+   "never shown, may be bundled".
+3. Screen-reader focus after Check: Continue (built, as the prompt says) or the result block.
+4. Haptic on wrong answers (warning, built) or none.
+5. In hy summaries, a typed `:` counts as a sentence end.
+Run 1's open questions are still open (see 2026-12-auto-run-1.md), except D28/D29, which you've since recorded.
+
+**Phone checks (Expo Go: `npx expo start` → "Kitchen sink"; cheap Android phone + iPhone):**
+1. Scroll to "Exercises (fake samples)" in the light and the dark panel. Options are big full-width
+   cards; choosing one shows a thick border and a filled dot; Check stays disabled until you choose.
+2. Choose "Sample option A", Check: the sheet slides up with ×, "Not quite", the explanation and a
+   highlighted "Right answer"; a gentle haptic. Continue resets both exercises.
+3. True/false: "True" + Check → ✓ "Correct" + haptic. "False" → "Not quite" + "This one comes back
+   at the end of the lesson."
+4. Reduce Motion on (iPhone: Accessibility › Motion; Android: Remove animations): the sheet appears
+   without sliding.
+5. VoiceOver and TalkBack: options read "Sample option B, option 2 of 3", radio button, selected or
+   not selected; after Check, focus lands on Continue and its hint reads the result; swiping back reads
+   "Not quite. <explanation>" as one item. Tell me if the result gets cut off (see decision 3).
+6. Largest font + "Switch language" (TODO-HY strings are longer): options and the sheet title wrap,
+   nothing is cut off.
+7. The ✓ drawn in the sheet looks crisp on the cheap Android phone.
+
+**Push** (8 commits ahead of origin/main): `git push origin main`
+**Roll back this run:** `git reset --hard before-auto-run-2` (keeps your D28/D29 commit, removes
+this log and every merged step; `git tag -d before-auto-run-2` afterwards if you like). To undo
+only the last steps: `git reset --hard 62fcf41` (drops P3.5), `2669ece` (drops P3.3 and later).
 
 ## Checklist
 
@@ -29,7 +77,7 @@ NEXT ACTION: P3.5 merge (squash)
   - [x] P3.3 fix
   - [x] P3.3 merge (squash)
   - [x] P3.3 report
-- [ ] 4. P3.5 multiple-choice and true/false components (`feat/exercises-basic`)
+- [x] 4. P3.5 multiple-choice and true/false components (`feat/exercises-basic`)
   - [x] P3.5 plan
   - [x] P3.5 implement: option list + MultipleChoice + TrueFalse
   - [x] P3.5 implement: FeedbackSheet
@@ -38,9 +86,9 @@ NEXT ACTION: P3.5 merge (squash)
   - [x] P3.5 verify
   - [x] P3.5 review (spec-reviewer)
   - [x] P3.5 fix
-  - [ ] P3.5 merge (squash)
-  - [ ] P3.5 report
-- [ ] END: summary at top, NEXT ACTION: done
+  - [x] P3.5 merge (squash)
+  - [x] P3.5 report
+- [x] END: summary at top, NEXT ACTION: done
 - Not in this run (David reviews the plans himself): P3.4, P3.6.
 
 ## Choices for David to confirm
@@ -256,6 +304,30 @@ Left as is (nits): faded locked options (WCAG exempts inactive controls; they're
 disabled); `accessibilityViewIsModal` for the sheet (decide in P3.7, where the sheet's layout is
 known); `optionPosition` needs a translator note: Armenian word order differs ("{{label}}, option
 {{position}} of {{total}}").
+
+### P3.5 report (merged to main as d36cd20)
+
+Files:
+- `src/features/exercises/`: OptionList, ChoiceExercise, MultipleChoice, TrueFalse, FeedbackSheet,
+  index.ts, exercises.test.tsx
+- `src/ui/`: tokens (option, radio, border, slide and focus-delay values), icons/CheckIcon (new),
+  CloseIcon (optional colour), Button (optional `ref`), index.ts
+- `src/features/kitchen-sink/`: ExerciseDemo (new, graded with `grade()` from the domain), Showcase,
+  KitchenSink.test
+- `src/i18n/locales/en.json` + `hy.json`: `exercise.*` and the fake samples under `dev.kitchenSink.*`
+  (hy = TODO-HY)
+
+Tests added: 16 (exercises 14, kitchen sink 2): select + Check, Check disabled first, radios with
+checked state and "option n of m", locked after Check, true/false values, right/wrong sheet (icon,
+words, haptic), right answer only when given, repeat note, screen-reader summary + hint, delayed
+focus, no replay on re-render, bottom inset, kitchen-sink wrong and right paths.
+
+How the lesson player (P3.7) uses them: render `<MultipleChoice key={turn} … />`, grade the
+response with `answer()` from `src/domain/lessonSession.ts`, then show `<FeedbackSheet` with
+`feedback.correct`, `feedback.explain`, `willRepeat`, `rightAnswer` (per decision 1) and the
+safe-area `bottomInset` `/>`.
+
+Phone checks: see the Summary at the top.
 
 ## RULES
 
