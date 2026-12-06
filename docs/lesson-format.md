@@ -34,13 +34,21 @@ The Zod schema in `src/content/schema.ts` is the executable version of this docu
 | `course` | must match the folder and an existing `course.json` **(rule)** |
 | `lang` | `hy` or `en` (later `ru`, `hyw` for Western Armenian) **(rule)** |
 | `level`, `position` | match the folder; positions contiguous from 1 within a level **(rule)** |
-| `version` | integer, increases on every content change **(rule: CI compares with the last published manifest)** |
+| `version` | integer, increases on every content change **(rule: CI compares with the last published manifest; not enforced yet: needs build-packs, P4/P5)** |
 | `status` | `draft` → `in_review` → `approved` **(rule: `approved` requires `meta.reviewedBy` non-empty and `meta.approvedAt`)** |
 | `passageLabel` | words only; no digits **(rule)** |
-| `passageRef.book` | USFM book code (GEN, EXO, … JHN, … REV) **(rule)**. Never rendered as text (R14). |
+| `passageRef.book` | USFM book code (GEN, EXO, … JHN, … REV, plus the deuterocanonical books such as TOB, SIR, 1MA) **(rule)**. Never rendered as text (R14). |
+| `passageRef.chapter`, `verses` | chapter: positive integer; verses: `5`, `1-5` or `1-5,7` within that chapter **(rule)**. Never rendered as text (R14). |
 | `estMinutes` | integer 3–5 **(rule)** |
 | `summary` | 2–3 sentences, in the author's own words **(rule: sentence count)** |
 | `exercises` | 5–8 items **(rule)** |
+
+## Course
+
+`content/courses/<courseId>/course.json`: `id` (= folder), `code` (lesson ID prefix, e.g. `sb`),
+`title` and `description` (`{ "hy", "en" }`), `order` (catalog position), `levels`
+(`[{ "level": 1, "title": { "hy", "en" } }]`, numbered 1, 2, 3 … **(rule)**). A lesson's level must
+exist in its course **(rule)**. After adding or moving files run `npm run bundle:content`.
 
 ## Exercises
 

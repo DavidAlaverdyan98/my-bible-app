@@ -69,7 +69,8 @@
     "check:domain": "tsx scripts/check-domain.ts",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run validate:content && npm run check:domain",
     "prepare": "simple-git-hooks",
-    "i18n:todo": "tsx scripts/i18n-todo.ts"
+    "i18n:todo": "tsx scripts/i18n-todo.ts",
+    "bundle:content": "tsx scripts/bundle-level-one.ts"
   },
   "private": true,
   "simple-git-hooks": {
@@ -81,5 +82,8 @@
       "prettier --write"
     ],
     "*.{json,yml,yaml}": "prettier --write"
+  },
+  "engines": {
+    "node": ">=20.19.4"
   }
 }

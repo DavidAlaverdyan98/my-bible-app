@@ -1,6 +1,6 @@
 # Auto run 2 log
 
-NEXT ACTION: P3.1 implement: schema
+NEXT ACTION: P3.1 merge (squash)
 
 ## Checklist
 
@@ -10,13 +10,13 @@ NEXT ACTION: P3.1 implement: schema
     `docs/progress/2026-12-auto-run-1.md`, the file the RULES below come from.
 - [ ] 1. P3.1 content schema, validator, loader (`feat/content-schema`)
   - [x] P3.1 plan
-  - [ ] P3.1 implement: schema
-  - [ ] P3.1 implement: content rules + validator script
-  - [ ] P3.1 implement: rule tests (fake fixtures)
-  - [ ] P3.1 implement: bundle index generator + loader
-  - [ ] P3.1 verify
-  - [ ] P3.1 review (spec-reviewer)
-  - [ ] P3.1 fix
+  - [x] P3.1 implement: schema
+  - [x] P3.1 implement: content rules + validator script
+  - [x] P3.1 implement: rule tests (fake fixtures)
+  - [x] P3.1 implement: bundle index generator + loader
+  - [x] P3.1 verify
+  - [x] P3.1 review (spec-reviewer)
+  - [x] P3.1 fix
   - [ ] P3.1 merge (squash)
   - [ ] P3.1 report
 - [x] 2. P3.2 time foundation: skipped, already merged in run 1 (963e5d1)
@@ -53,6 +53,13 @@ NEXT ACTION: P3.1 implement: schema
 
 - **P3.1 real lessons:** not run on real lessons, because none exist yet. When your 5 lessons and
   `course.json` are in `content/`, run `npm run bundle:content` and `npm run validate:content`.
+- **P3.1 drafts inside store builds (R23 rule 6, needs a D entry):** the generated index imports every
+  level-1 lesson, drafts included. Production hides them at runtime (tested), but the draft JSON is
+  still inside the store app. Options: (a) record "rule 6 = never shown; may be bundled" as a D entry;
+  (b) at P4.1, have the EAS build run `bundle:content` with the channel and leave drafts out of
+  production builds. I suggest (b) at P4.1, plus (a) until then. Not changed, because it changes a rule's reading.
+- **P3.1 Armenian colon:** in hy summaries, `:` followed by a space counts as a sentence end (people often
+  type `:` for `։`). So a mid-sentence colon in an hy summary changes the count. Fine for you?
 
 ## Plans and reports
 
@@ -89,6 +96,22 @@ prompt fail; 13-word quotation fails, 12-word warns; digits in passageLabel; app
 reviewer; duplicate exercise IDs; hy/en mismatch (IDs and types); wrong folder (course, lang,
 level, file name); positions with a gap; unknown key; each exercise type's own rules; summary
 sentence count; loader channel filtering, sorting, unknown course, invalid file.
+
+### P3.1 review outcome
+
+Spec-reviewer: one blocker, fixed. Fixed:
+- (blocker) course.json strings (titles, description, level titles) now get the text rules 1–4, with tests
+- `formatField` moved to `src/content/format.ts`, so the app bundle doesn't pull in the validator
+- more schema-limit tests: 9 exercises, 1 option, fill_gap answer out of range, non-integer/zero version
+- the generated index quotes paths with JSON.stringify (an apostrophe can't break it); tested
+- one import style (`.ts`) in src/content; `engines.node >= 20.19.4` (recursive readdir, Expo's minimum)
+- a lesson with no hy (or en) twin is now a warning
+- docs: deuterocanonical USFM codes and the verses format; the `version` rule is marked "not enforced yet"
+  (TODO(P4) in validate-content.ts), because it needs the published manifest
+
+Left: drafts in the store bundle (see Questions for David). "Not verified: real JSON imports": checked
+before the review with a throwaway fake course (bundle → typecheck + lint clean, validator printed
+`path › field: message` and exited 1), then removed. Metro bundling on the phone is still unchecked.
 
 ## RULES
 

@@ -61,12 +61,12 @@ src/
   config/                    env.ts (validated EXPO_PUBLIC_* vars), reader.ts (D25)
 content/
   courses/<courseId>/<lang>/level-<n>/<lessonId>.json
-  courses/<courseId>/course.json            title, description, levels, order
+  courses/<courseId>/course.json            id, code (lesson ID prefix), title, description, order, levels
   style-guide.md, glossary-hy.md
 scripts/
   validate-content.ts        schema + content rules; fails CI on error
   build-packs.ts             packs + manifest.json (with sha256) → dist/packs
-  bundle-level-one.ts        copies level 1 of each course into app assets (R22)
+  bundle-level-one.ts        writes src/content/generated/bundled.ts: static imports of every course.json + level 1 (R22)
   publish-catalog.ts         upserts lessons_catalog (developer machine only, service key from env)
   sync-domain.ts             copies src/domain → supabase/functions/_shared/domain (D23)
 supabase/
