@@ -1,6 +1,6 @@
 # Auto run 2 log
 
-NEXT ACTION: P3.1 merge (squash)
+NEXT ACTION: P3.3 plan
 
 ## Checklist
 
@@ -8,7 +8,7 @@ NEXT ACTION: P3.1 merge (squash)
   - Main had uncommitted work (D28, D29, indigo palette, warm/cool toggle). It typechecked and its
     tests passed, so it was committed as is (62240f0) before the tag. Run 1's log was renamed to
     `docs/progress/2026-12-auto-run-1.md`, the file the RULES below come from.
-- [ ] 1. P3.1 content schema, validator, loader (`feat/content-schema`)
+- [x] 1. P3.1 content schema, validator, loader (`feat/content-schema`)
   - [x] P3.1 plan
   - [x] P3.1 implement: schema
   - [x] P3.1 implement: content rules + validator script
@@ -17,8 +17,8 @@ NEXT ACTION: P3.1 merge (squash)
   - [x] P3.1 verify
   - [x] P3.1 review (spec-reviewer)
   - [x] P3.1 fix
-  - [ ] P3.1 merge (squash)
-  - [ ] P3.1 report
+  - [x] P3.1 merge (squash)
+  - [x] P3.1 report
 - [x] 2. P3.2 time foundation: skipped, already merged in run 1 (963e5d1)
 - [ ] 3. P3.3 lesson session state machine (`feat/lesson-session`)
   - [ ] P3.3 plan
@@ -112,6 +112,28 @@ Spec-reviewer: one blocker, fixed. Fixed:
 Left: drafts in the store bundle (see Questions for David). "Not verified: real JSON imports": checked
 before the review with a throwaway fake course (bundle → typecheck + lint clean, validator printed
 `path › field: message` and exited 1), then removed. Metro bundling on the phone is still unchecked.
+
+### P3.1 report (merged to main as 38195c5)
+
+Files:
+- `src/content/`: schema.ts (Course, Lesson, 5 exercise types), rules.ts (content rules,
+  `validateContent`), format.ts, loader.ts (`loadCourse`, channel filter), bundledCourse.ts
+  (`loadBundledCourse` for the app), generated/bundled.ts (empty until lessons exist),
+  test-utils/fixtures.ts (fake content)
+- `scripts/`: validate-content.ts (real now), content-files.ts, bundle-index.ts, bundle-level-one.ts
+  + `npm run bundle:content`
+- docs/lesson-format.md (Course section, USFM/verses rows, version rule deferred), docs/architecture.md
+  (course.json fields, bundle-level-one line), .prettierignore, package.json (script, engines)
+
+Tests added: 84 (rules.test, loader.test, bundle-index.test), covering every rule listed in the plan
+plus course strings, missing translations, and a check that the committed index matches content/.
+
+How to use it once you have lessons: put them in `content/courses/simple-bible/<lang>/level-1/`, add
+`content/courses/simple-bible/course.json` (fields in docs/lesson-format.md › Course, `code: "sb"`),
+then `npm run bundle:content` and `npm run validate:content`. Commit the regenerated
+`src/content/generated/bundled.ts` with the lessons.
+
+Phone check: nothing on screen uses this yet (the lesson player is P3.7).
 
 ## RULES
 
