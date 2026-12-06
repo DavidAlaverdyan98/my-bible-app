@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import DevLayout from '@/app/dev/_layout';
 import { i18n } from '@/i18n';
@@ -10,7 +10,11 @@ import { ThemeProvider } from '@/ui';
 import { KitchenSink } from './KitchenSink';
 import { typographySamples } from './typographySamples';
 
-jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(() => Promise.resolve()) }));
+jest.mock('expo-haptics', () => ({
+  selectionAsync: jest.fn(() => Promise.resolve()),
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning' },
+}));
 jest.mock('react-native-safe-area-context', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return { SafeAreaView: View };
@@ -55,6 +59,43 @@ describe('kitchen sink (P1.4, P1.5)', () => {
     expect(
       screen.getByRole('button', { name: en.dev.kitchenSink.showCoolBackgrounds }),
     ).toBeOnTheScreen();
+  });
+
+  it('P3.5: exercises in both themes; a wrong answer shows the explanation and the right answer', async () => {
+    await renderSink();
+    const s = en.dev.kitchenSink;
+    expect(screen.getAllByText(s.sampleQuestion)).toHaveLength(2);
+    expect(screen.getAllByText(s.sampleStatement)).toHaveLength(2);
+    const [wrongOption] = screen.getAllByRole('radio', {
+      name: `${s.sampleOptionA}, option 1 of 3`,
+    });
+    const [check] = screen.getAllByRole('button', { name: en.exercise.check });
+    if (!wrongOption || !check) throw new Error('demo not rendered');
+    await fireEvent.press(wrongOption);
+    await fireEvent.press(check);
+    expect(screen.getByText(en.exercise.notQuite)).toBeOnTheScreen();
+    expect(screen.getByText(s.sampleExplain)).toBeOnTheScreen();
+    expect(screen.getByText(en.exercise.rightAnswer)).toBeOnTheScreen();
+    await fireEvent.press(
+      within(screen.getByTestId('feedback-sheet')).getByRole('button', {
+        name: en.common.continue,
+      }),
+    );
+    expect(screen.queryByText(en.exercise.notQuite)).toBeNull();
+    expect(screen.queryByTestId('feedback-sheet')).toBeNull();
+  });
+
+  it('P3.5: a right true/false answer shows "Correct"', async () => {
+    await renderSink();
+    const [trueOption] = screen.getAllByRole('radio', {
+      name: `${en.exercise.true}, option 1 of 2`,
+    });
+    const checks = screen.getAllByRole('button', { name: en.exercise.check });
+    if (!trueOption || !checks[1]) throw new Error('demo not rendered');
+    await fireEvent.press(trueOption);
+    await fireEvent.press(checks[1]);
+    expect(screen.getByText(en.exercise.correct)).toBeOnTheScreen();
+    expect(screen.getByText(en.dev.kitchenSink.sampleStatementExplain)).toBeOnTheScreen();
   });
 
   it('switching language changes every translated string', async () => {

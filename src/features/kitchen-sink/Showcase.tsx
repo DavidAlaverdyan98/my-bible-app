@@ -16,6 +16,7 @@ import {
   useTheme,
 } from '@/ui';
 
+import { ExerciseDemo } from './ExerciseDemo';
 import { typographySamples } from './typographySamples';
 
 const noop = () => undefined;
@@ -61,6 +62,8 @@ function Components({ heading }: { heading: string }) {
         <Spacer size="xs" />
         <Text tone="secondary">{t('home.graceDaysBody', { count: 2 })}</Text>
       </Card>
+      <Divider />
+      <ExerciseDemo />
     </View>
   );
 }

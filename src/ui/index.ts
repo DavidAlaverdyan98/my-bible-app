@@ -1,6 +1,7 @@
 export { Badge, type BadgeProps, type BadgeTone } from './Badge';
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { Card, type CardProps } from './Card';
+export { CheckIcon } from './icons/CheckIcon';
 export { CloseIcon } from './icons/CloseIcon';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { Divider, Spacer } from './Layout';

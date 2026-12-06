@@ -33,7 +33,26 @@
       "darkTheme": "Dark theme",
       "sampleBody": "A short lesson about a sample passage, in calm and simple words.",
       "inputPlaceholder": "Type here: the keyboard must not cover this field",
-      "fontCheck": "Font check: Armenian and Latin letters in one line"
+      "fontCheck": "Font check: Armenian and Latin letters in one line",
+      "exercisesHeading": "Exercises (fake samples)",
+      "sampleQuestion": "Which sample option is right?",
+      "sampleOptionA": "Sample option A",
+      "sampleOptionB": "Sample option B",
+      "sampleOptionC": "Sample option C",
+      "sampleExplain": "The fake passage says B.",
+      "sampleStatement": "The sample statement is true.",
+      "sampleStatementExplain": "The fake passage agrees with it."
     }
+  },
+  "exercise": {
+    "check": "Check",
+    "chooseFirst": "Choose an answer first",
+    "optionPosition": "{{label}}, option {{position}} of {{total}}",
+    "true": "True",
+    "false": "False",
+    "correct": "Correct",
+    "notQuite": "Not quite",
+    "rightAnswer": "Right answer",
+    "comesBack": "This one comes back at the end of the lesson."
   }
 }

@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import type { Ref } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View, type HostInstance } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Text, type TextTone } from './Text';
@@ -18,6 +19,8 @@ export type ButtonProps = {
   disabled?: boolean;
   accessibilityHint?: string;
   testID?: string;
+  /** The pressable view, e.g. to move screen-reader focus to this button. */
+  ref?: Ref<HostInstance>;
 };
 
 function variantColors(variant: ButtonVariant, colors: Palette) {
@@ -40,6 +43,7 @@ export function Button({
   disabled = false,
   accessibilityHint,
   testID,
+  ref,
 }: ButtonProps) {
   const { colors } = useTheme();
   const { animatedStyle, onPressIn, onPressOut } = usePressFeedback();
@@ -61,6 +65,7 @@ export function Button({
         onPressIn={onPressIn}
         onPressOut={onPressOut}
         testID={testID}
+        ref={ref}
         style={[
           styles.base,
           { backgroundColor: look.background, borderColor: look.border },

@@ -1,6 +1,6 @@
 # Auto run 2 log
 
-NEXT ACTION: P3.5 plan
+NEXT ACTION: P3.5 merge (squash)
 
 ## Checklist
 
@@ -30,14 +30,14 @@ NEXT ACTION: P3.5 plan
   - [x] P3.3 merge (squash)
   - [x] P3.3 report
 - [ ] 4. P3.5 multiple-choice and true/false components (`feat/exercises-basic`)
-  - [ ] P3.5 plan
-  - [ ] P3.5 implement: option list + MultipleChoice + TrueFalse
-  - [ ] P3.5 implement: FeedbackSheet
-  - [ ] P3.5 implement: translations + tests
-  - [ ] P3.5 implement: kitchen sink
-  - [ ] P3.5 verify
-  - [ ] P3.5 review (spec-reviewer)
-  - [ ] P3.5 fix
+  - [x] P3.5 plan
+  - [x] P3.5 implement: option list + MultipleChoice + TrueFalse
+  - [x] P3.5 implement: FeedbackSheet
+  - [x] P3.5 implement: translations + tests
+  - [x] P3.5 implement: kitchen sink
+  - [x] P3.5 verify
+  - [x] P3.5 review (spec-reviewer)
+  - [x] P3.5 fix
   - [ ] P3.5 merge (squash)
   - [ ] P3.5 report
 - [ ] END: summary at top, NEXT ACTION: done
@@ -48,6 +48,15 @@ NEXT ACTION: P3.5 plan
 - **Setup:** your uncommitted D28/D29 palette work on main is now commit 62240f0, before the tag, so
   rolling back this run keeps it. To turn it back into uncommitted changes:
   `git reset --soft 75bcbe6` (only after rolling back this run).
+- **P3.5 screen-reader focus (pick):** the prompt says focus moves to Continue. I kept that, and
+  made it more reliable: no same-moment announcement (iOS cuts it off when focus moves), focus moves
+  after a short delay (`motion.accessibilityFocusDelay`, 150 ms), Continue's hint reads "Not quite.
+  <explanation>", and swiping back reads the result as one block. Alternative (the reviewer's
+  preference): move focus to the result block instead; Continue is then one swipe away. That
+  reads the result first for sure, even with hints turned off, but takes one swipe more.
+  Check both on VoiceOver/TalkBack and tell me which you prefer.
+- **P3.5 haptics:** right = "success" notification haptic, wrong = gentle "warning" haptic (the UI
+  rule says icon + text + haptic for both). Alternative: no haptic when wrong (calmer).
 
 ## Questions for David
 
@@ -199,6 +208,54 @@ sequence ends within 3 × exercises steps; mistakes = wrong answers given; wrong
 belong to the lesson; exerciseCount = distinct exercises; deterministic. Domain coverage 100 %.
 
 Phone check: nothing on screen yet (the lesson player, P3.7, will use it).
+
+### P3.5 plan (multiple choice, true/false, feedback sheet)
+
+Restated: presentational exercise components in `src/features/exercises/` built from `src/ui`, with
+radio semantics, a Check button, and a feedback sheet that never relies on colour alone. Grading
+stays in `src/domain/grading.ts`; the components only report the response. Touches R15, R16,
+AGENTS.md #8 (accessibility), D26 (see the open question on revealing the answer).
+
+Files
+- `src/ui/tokens.ts`: `sizes.optionMinHeight` 56, radio sizes, `selectedBorder` 2, `sheetSlideDistance`.
+- `src/ui/icons/CheckIcon.tsx` (drawn with Views, takes a colour); `CloseIcon` gets an optional colour.
+- `src/ui/Button.tsx`: optional `ref` (React 19 ref prop), so the sheet can move screen-reader focus
+  to Continue.
+- `src/features/exercises/OptionList.tsx`: a radiogroup of full-width option cards (≥ 56 dp): role
+  radio, checked/disabled state, label "<text>, option 2 of 3"; selected = accent border + filled dot
+  (a shape, not just colour); press feedback + haptic.
+- `ChoiceExercise.tsx` (shared: prompt, options, Check button disabled until a choice), and on top
+  `MultipleChoice.tsx` (`{ type: 'multiple_choice', index }`) and `TrueFalse.tsx` (True/False options →
+  `{ type: 'true_false', value }`). The parent remounts them per turn with a `key`.
+- `FeedbackSheet.tsx`: `{ correct, explain, onContinue, rightAnswer?, willRepeat? }`. Slides up
+  (Reanimated; no movement under reduced motion); correct = success colour + check icon + "Correct" +
+  light haptic; wrong = error colour + × icon + "Not quite" + explanation, plus the right answer in a
+  highlighted box when `rightAnswer` is given, and "This one comes back at the end" when
+  `willRepeat`. Announces the result + explanation and moves focus to Continue.
+- `index.ts` barrel; translations under `exercise.*` in en.json + hy.json (TODO-HY).
+- Kitchen sink: an "Exercises" section in both themes with a fake multiple-choice and a fake
+  true/false; answers are graded with `grade()` from the domain and shown in the sheet.
+
+Tests (RNTL, by role/label): select + check → onAnswer with the right response; Check disabled
+until a choice; radios with checked state and "option 2 of 3" labels; true/false values; feedback
+correct (text, haptic, announcement, focus to Continue), wrong (explanation, right answer only when
+given, the repeat note); Continue calls back; kitchen sink: a wrong answer shows the explanation.
+
+### P3.5 review outcome
+
+Spec-reviewer: no blockers. Fixed:
+- focus/announcement timing (see "Choices": delayed focus to Continue, result as its hint and as one
+  readable block; `announceForAccessibility` dropped, it's being deprecated on newer Android)
+- a haptic for wrong answers too (warning), success for right
+- the sheet's haptic and focus run once; a language switch while it's open doesn't replay them (tested)
+- the title wraps at the largest font (`flex: 1`)
+- `bottomInset` prop for the safe area when P3.7 pins the sheet to the bottom (tested)
+- the kitchen-sink test finds Continue inside the sheet (`within`), not by position
+
+Left as is (nits): faded locked options (WCAG exempts inactive controls; they're also announced as
+disabled); `accessibilityViewIsModal` for the sheet (decide in P3.7, where the sheet's layout is
+known); `optionPosition` needs a translator note: Armenian word order differs ("{{label}}, option
+{{position}} of {{total}}").
 
 ## RULES
 

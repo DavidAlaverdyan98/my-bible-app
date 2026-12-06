@@ -33,7 +33,26 @@
       "darkTheme": "TODO-HY Dark theme",
       "sampleBody": "TODO-HY A short lesson about a sample passage, in calm and simple words.",
       "inputPlaceholder": "TODO-HY Type here: the keyboard must not cover this field",
-      "fontCheck": "TODO-HY Font check: Armenian and Latin letters in one line"
+      "fontCheck": "TODO-HY Font check: Armenian and Latin letters in one line",
+      "exercisesHeading": "TODO-HY Exercises (fake samples)",
+      "sampleQuestion": "TODO-HY Which sample option is right?",
+      "sampleOptionA": "TODO-HY Sample option A",
+      "sampleOptionB": "TODO-HY Sample option B",
+      "sampleOptionC": "TODO-HY Sample option C",
+      "sampleExplain": "TODO-HY The fake passage says B.",
+      "sampleStatement": "TODO-HY The sample statement is true.",
+      "sampleStatementExplain": "TODO-HY The fake passage agrees with it."
     }
+  },
+  "exercise": {
+    "check": "TODO-HY Check",
+    "chooseFirst": "TODO-HY Choose an answer first",
+    "optionPosition": "TODO-HY {{label}}, option {{position}} of {{total}}",
+    "true": "TODO-HY True",
+    "false": "TODO-HY False",
+    "correct": "TODO-HY Correct",
+    "notQuite": "TODO-HY Not quite",
+    "rightAnswer": "TODO-HY Right answer",
+    "comesBack": "TODO-HY This one comes back at the end of the lesson."
   }
 }

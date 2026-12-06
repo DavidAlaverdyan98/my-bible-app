@@ -4,9 +4,9 @@ import { useTheme } from '../theme';
 import { radii, sizes } from '../tokens';
 
 /** "×" drawn with two bars, so it needs no icon font. Decorative: label the button instead. */
-export function CloseIcon() {
+export function CloseIcon({ color }: { color?: string } = {}) {
   const { colors } = useTheme();
-  const bar = [styles.bar, { backgroundColor: colors.textPrimary }];
+  const bar = [styles.bar, { backgroundColor: color ?? colors.textPrimary }];
   return (
     <View
       style={styles.box}

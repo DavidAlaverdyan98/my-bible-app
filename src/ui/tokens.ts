@@ -186,6 +186,9 @@ export const motion = Object.freeze({
   fast: 120,
   normal: 200,
   slow: 320,
+  /** Wait before moving screen-reader focus to new content, so it is laid out and nothing
+   * spoken is cut off. Not an animation: it applies under reduced motion too. */
+  accessibilityFocusDelay: 150,
   /** Scale of a pressed button or card. */
   pressScale: 0.97,
 });
@@ -193,6 +196,16 @@ export const motion = Object.freeze({
 export const sizes = Object.freeze({
   /** Minimum touch target (AGENTS.md #8). */
   minTouchTarget: 48,
+  /** Answer options in exercises: bigger than the minimum, easy to hit with a thumb. */
+  optionMinHeight: 56,
+  /** Radio circle of an answer option, and the dot inside it when selected. */
+  radioOuter: 22,
+  radioInner: 10,
+  /** Border of a selected option or a highlighted answer (thicker than a hairline, so the state
+   * shows by shape as well as colour). */
+  selectedBorder: 2,
+  /** How far the feedback sheet slides up from (skipped under reduced motion). */
+  sheetSlideDistance: 48,
   icon: 24,
   progressHeight: 8,
   hairline: 1,
